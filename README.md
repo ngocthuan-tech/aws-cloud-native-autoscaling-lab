@@ -63,3 +63,4 @@ See [CI/CD runbook](docs/cicd-runbook.md) for service source conventions, path f
 OIDC/ECR activation, ECS deployment and the circuit breaker checklist.
 The [delivery decision record](docs/adr/0001-application-delivery.md) explains ownership and tradeoffs.
 AWS publishing and deployment are opt-in after A reviews and applies the infrastructure.
+The [midterm CI/CD handoff](docs/report/ci-devsecops.md) covers security findings, reviewed Terraform plans, deployment metrics and the demo procedure.

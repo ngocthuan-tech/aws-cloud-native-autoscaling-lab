@@ -87,3 +87,9 @@
 - Khi matrix chọn UI, build nạp image linux/amd64 vào Docker trên runner. Trivy 0.76.2 quét đúng tag commit bằng Docker và trả exit 2 khi phát hiện CRITICAL. Nếu build thất bại, job publish phụ thuộc vào build sẽ dừng. A có thể yêu cầu check Delivery checks trong ruleset để chặn merge.
 - Docker Desktop local chưa khởi động được. Phép thử độc lập dùng image public UI 1.6.3, digest sha256:e5936e5286f55bb6eb6c8bc1746a67b5c8890bf1cd3699795598856a9f0590a0. Trivy trả exit 2 cho hai phát hiện trên spring-webflux 6.2.19 (CVE-2026-47890 và CVE-2026-47892). B cần đối chiếu kết quả trên image do CI của nhóm build trước khi chọn dependency tương thích và chạy lại kiểm thử chức năng.
 - Với một plan do A tạo, chạy `terraform show -json <planfile> | node scripts/terraform/plan-summary.mjs` từ gốc repo. Kiểm tra plan đã thành công trước đó. Script tạo bảng Markdown đếm hành động resource, gộp thay thế và bỏ qua no-op. Chỉ dán bảng vào PR. Các giá trị resource và output trong JSON gốc có thể chứa bí mật. Ba test dùng dữ liệu giả đã đạt. Xác thực đọc state và tự đăng comment còn chờ A.
+
+## Ngày 27/11/2026 — bàn giao giữa kỳ
+
+- Mở rộng Trivy tới từng image được chọn và digest ECR trước deploy. Thêm quét Terraform, cấu hình Dependabot và phép đo commit đến lúc ECS khỏe.
+- Đề xuất role OIDC chỉ đọc và workflow cho A chạy plan đúng SHA của PR. Năm Terraform mock test đạt, gồm trust policy, quyền đọc và circuit breaker. Plan dùng state thật còn chờ A kích hoạt.
+- Ghi kết quả quét UI, egress HTTPS còn mở, quy trình demo và cách lấy số liệu cho D ở [bản bàn giao giữa kỳ](report/ci-devsecops.md).
