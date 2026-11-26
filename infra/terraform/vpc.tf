@@ -25,7 +25,7 @@ resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = cidrsubnet(var.vpc_cidr, 8, count.index + 1)
   availability_zone       = local.azs[count.index]
-  map_public_ip_on_launch = true
+  map_public_ip_on_launch = false # ECS opts in explicitly when runtime is enabled.
 
   tags = { Name = "${var.project}-public-${count.index + 1}", Tier = "public" }
 }
