@@ -65,3 +65,12 @@ jobs:
 
       - name: Test ECS circuit breaker without AWS access
         run: terraform test -no-color
+
+      - name: Check plan summary formatting
+        run: node --test ../../scripts/terraform/plan-summary.test.mjs
+
+      - name: Install Trivy
+        run: bash ../../scripts/ci/install-trivy.sh
+
+      - name: Inspect Terraform security configuration
+        run: trivy config --severity HIGH,CRITICAL --exit-code 2 --skip-dirs .terraform .
