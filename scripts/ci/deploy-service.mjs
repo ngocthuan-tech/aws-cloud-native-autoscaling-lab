@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { aws, DIGEST, SHA, isMain, loadTargets, readJson, requireService, summary } from './common.mjs';
+import { aws, DIGEST, SHA, git, isMain, loadTargets, readJson, requireService, summary } from './common.mjs';
 
 export function serviceFrom(response) {
   if (response.failures?.length || response.services?.length !== 1) throw new Error('ECS service not found or inaccessible');
@@ -93,6 +93,13 @@ if (isMain(import.meta.url)) {
     requireService(service);
     const receipt = config.services[service].enabled ? readJson(`receipts/${service}.json`) : undefined;
     result = await deploy(service, process.env.GITHUB_SHA, { config, receipt });
+    if (result.status === 'completed') {
+      const observed = new Date();
+      const committed = git('show', '-s', '--format=%cI', process.env.GITHUB_SHA);
+      result.observedHealthyAt = observed.toISOString();
+      result.committedAt = committed;
+      result.commitToHealthySeconds = Math.round((observed.getTime() - Date.parse(committed)) / 1000);
+    }
     summary(`${service}: ${result.status}${result.taskDefinition ? ` (${result.taskDefinition})` : ''}`);
   } catch (error) {
     result = { service, status: 'failed', message: error.message };
