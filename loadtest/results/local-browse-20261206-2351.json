@@ -1,0 +1,160 @@
+{
+    "metrics": {
+        "http_req_duration": {
+            "p(90)": 52.21004999999999,
+            "p(95)": 60.286419999999985,
+            "p(99)": 86.43481700000015,
+            "avg": 32.89083170529799,
+            "min": 10.2767,
+            "med": 30.21165,
+            "max": 108.0376
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(90)": 52.21004999999999,
+            "p(95)": 60.286419999999985,
+            "p(99)": 86.43481700000015,
+            "avg": 32.89083170529799,
+            "min": 10.2767,
+            "med": 30.21165,
+            "max": 108.0376
+        },
+        "http_req_receiving": {
+            "max": 41.5466,
+            "p(90)": 0.6263099999999999,
+            "p(95)": 0.7635449999999993,
+            "p(99)": 1.736063000000002,
+            "avg": 0.25739039735099345,
+            "min": 0,
+            "med": 0
+        },
+        "http_req_connecting": {
+            "avg": 0.01228046357615894,
+            "min": 0,
+            "med": 0,
+            "max": 2.9173,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0
+        },
+        "data_received": {
+            "count": 23418973,
+            "rate": 179261.66353591808
+        },
+        "http_req_sending": {
+            "p(99)": 1.0161740000000001,
+            "avg": 0.032403476821192045,
+            "min": 0,
+            "med": 0,
+            "max": 5.0636,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "vus_max": {
+            "value": 10,
+            "min": 10,
+            "max": 10
+        },
+        "data_sent": {
+            "rate": 1206.6936362434112,
+            "count": 157644
+        },
+        "http_reqs": {
+            "count": 1208,
+            "rate": 9.246694530600852
+        },
+        "http_req_blocked": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0.5879750000000005,
+            "avg": 0.024835182119205292,
+            "min": 0,
+            "med": 0,
+            "max": 5.8262
+        },
+        "http_req_waiting": {
+            "p(90)": 51.699780000000004,
+            "p(95)": 59.84038499999993,
+            "p(99)": 86.43481700000015,
+            "avg": 32.601037831125815,
+            "min": 10.2767,
+            "med": 29.81635,
+            "max": 108.0376
+        },
+        "checks": {
+            "passes": 2416,
+            "fails": 0,
+            "value": 1
+        },
+        "vus": {
+            "max": 10,
+            "value": 1,
+            "min": 1
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "avg": 0,
+            "min": 0
+        },
+        "iterations": {
+            "count": 604,
+            "rate": 4.623347265300426
+        },
+        "iteration_duration": {
+            "p(99)": 1141.939984,
+            "avg": 1067.9787152317872,
+            "min": 1024.9509,
+            "med": 1064.9467,
+            "max": 1195.385,
+            "p(90)": 1097.5719900000001,
+            "p(95)": 1106.8597300000001
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 1208,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        }
+    },
+    "root_group": {
+        "checks": {
+            "danh muc tra HTTP 200": {
+                "path": "::danh muc tra HTTP 200",
+                "id": "b10ed7fd0cc736c17578198391bea059",
+                "passes": 604,
+                "fails": 0,
+                "name": "danh muc tra HTTP 200"
+            },
+            "danh muc co san pham": {
+                "fails": 0,
+                "name": "danh muc co san pham",
+                "path": "::danh muc co san pham",
+                "id": "a8c651a641ce3af58253f4921f0801ca",
+                "passes": 604
+            },
+            "tim thay link san pham": {
+                "name": "tim thay link san pham",
+                "path": "::tim thay link san pham",
+                "id": "2f4feffed77207844fc926a5ca99db18",
+                "passes": 604,
+                "fails": 0
+            },
+            "chi tiet san pham tra HTTP 200": {
+                "passes": 604,
+                "fails": 0,
+                "name": "chi tiet san pham tra HTTP 200",
+                "path": "::chi tiet san pham tra HTTP 200",
+                "id": "d77146cb721bdab29a6268e91da34557"
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {}
+    }
+}
