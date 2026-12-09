@@ -10,6 +10,8 @@
 
 **2:05–3:00 · Mở sơ đồ và phần số liệu còn thiếu.** “Sau khi A duyệt và merge, workflow trên main có thể nhận quyền AWS tạm thời qua OIDC. Tag chứa SHA giúp truy về commit. Digest xác định chính xác nội dung image mà ECS cần chạy. Pipeline đợi đúng task revision khỏe mới ghi nhận deploy thành công. Nếu ECS quay lại bản trước, lần phát hành mới vẫn được đánh dấu thất bại. Đến ngày 09/12, nhóm có số liệu build và quét thật. Thời gian deploy và rollback phải lấy từ buổi diễn tập AWS cùng A, với revision và mốc giờ cụ thể.” [Sơ đồ và bàn giao](ci-devsecops.md)
 
+**Bằng chứng mới để mở ngay sau log đỏ của checkout.** Ngày 09/12, C đã build thử tại máy từ nhánh `ci/checkout-dependency`, commit `7fa7c20`. Nhóm dùng source checkout tại cùng SHA upstream, giữ license và chọn chế độ local của pipeline để khóa dependency. Sau khi nâng `proxy-addr` từ 2.0.7 lên 2.0.8, dữ liệu Trivy cập nhật còn báo CVE-2026-137199 ở `cross-spawn 7.0.6`. C nâng tiếp lên 7.1.2 theo phạm vi phiên bản sẵn có. Hai bộ kiểm thử tích hợp chạy với Redis và chế độ chaos đạt 12/12. Trivy 0.76.2 quét image Linux cuối với ngưỡng CRITICAL, trả mã 0 và ghi nhận 0 phát hiện mức này. Image ID là `sha256:ee3c50c2969a42d0df8ed8faa9a5bb8b287596d7b021dca920a5f0de6a45dbb8`. Bằng chứng này thuộc bản build local. PR #16 trên GitHub tại thời điểm kiểm tra vẫn ở `316cd06`.
+
 ## Câu hỏi phản biện
 
 | Câu hỏi | Ý trả lời |
