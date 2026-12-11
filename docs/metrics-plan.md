@@ -67,3 +67,42 @@ Nếu không lấy được một mốc chính xác, ghi nguồn dữ liệu và
 - Chỉ chạy load test AWS vào ALB của nhóm sau khi báo A và chốt khung giờ.
 - A xác nhận cấu hình autoscaling, task limits, ngưỡng và quyền CloudWatch trước thí nghiệm.
 - Ngưỡng lỗi dưới 1% là mục tiêu ban đầu trong kế hoạch; xác nhận với A trước khi dùng làm tiêu chí pass/fail chính thức.
+
+## 7. Nhật ký thành viên D — Observability & Load test
+
+### Ngày 29/10/2026 — Khởi tạo kế hoạch đo lường
+
+- Tạo kế hoạch đo lường ban đầu và cấu trúc thư mục loadtest/, observability/.
+- Xác định các nhóm chỉ số cần theo dõi: tải và latency phía người dùng, lỗi request, CPU/memory, số ECS task và thời gian scale.
+- Bằng chứng trong Git: c4b3cfc (kế hoạch đo lường), c955164 (cấu trúc thư mục).
+
+### Ngày 14/11/2026 — Kịch bản k6 và baseline local
+
+- Bổ sung loadtest/scenarios/browse_load.js và loadtest/scenarios/main_flow.js.
+- Ghi kết quả smoke test và tải duyệt sản phẩm trên Docker Desktop trong loadtest/results/.
+- Lượt browse step ban đầu ghi nhận 1.214 HTTP requests, 0 lỗi, p95 58,24 ms và p99 75,91 ms; tải tối đa 10 VU.
+- Kịch bản, kết quả local và kế hoạch metrics được nhập vào main qua PR #14 và PR #15.
+- Giới hạn: các số liệu này kiểm tra luồng local, không chứng minh autoscaling hoặc hiệu năng AWS.
+
+### Ngày 06/12/2026 — Xác nhận image và chạy lại browse load local
+
+- Xác nhận image UI, Catalog, Cart, Checkout và Orders đều có tag 1.6.3 bằng docker inspect.
+- Chạy browse_load.js với k6 v2.3.0 tới http://127.0.0.1:8888; tải 1 → 5 → 10 VU, thời lượng 2 phút 10,6 giây.
+- Kết quả: 1.208 HTTP requests, throughput 9,2467 request/giây, 0 request lỗi, 2.416/2.416 checks đạt; p50 30,21 ms, p95 60,28 ms, p99 86,43 ms, tối đa 108,03 ms.
+- Lưu summary JSON và báo cáo tại loadtest/results/local-browse-20261206-2351.json và loadtest/results/local-browse-20261206-2351.md.
+- Commit 4a1e2f5 đã được push lên test/k6-smoke; trạng thái tạo/review PR chưa được xác nhận trong nhật ký này.
+- Tag image đã được xác nhận; digest image chưa được ghi nhận.
+
+### Bằng chứng và giới hạn hiện tại
+
+- Lượt chạy ngày 06/12 là baseline local trên Docker Desktop; chưa gửi tải tới ALB của nhóm.
+- Chưa có kết quả CloudWatch, thời gian scale-out/scale-in hoặc so sánh policy CPU với request trên AWS.
+- Đã chuẩn bị mẫu ghi thí nghiệm tại loadtest/results/aws-experiment-run-sheet.md; mẫu hiện còn để trống và chưa được commit.
+- Cần A xác nhận ALB, ECS service/target group, policy và giới hạn autoscaling, quyền đọc CloudWatch, khung giờ cùng giới hạn tải trước khi chạy AWS.
+
+### Công việc tiếp theo của D
+
+1. Hoàn tất PR cho commit 4a1e2f5 và đề nghị A review.
+2. Điền run sheet sau khi A xác nhận cấu hình và điều kiện thử nghiệm.
+3. Chuẩn bị dashboard CloudWatch cho ECS, ALB và các mốc T0–T4.
+4. Sau khi được A chấp thuận, chạy cùng kịch bản dưới từng policy; lưu JSON, dashboard evidence và ghi chú AWS riêng với baseline local.
