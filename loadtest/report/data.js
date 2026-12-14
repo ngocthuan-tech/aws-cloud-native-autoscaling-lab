@@ -1,0 +1,1 @@
+window.EXPERIMENT_DATA = [];

@@ -45,6 +45,9 @@ terraform.rc
 
 # Bí mật – không bao giờ commit
 *.csv
+# Ngoại lệ: số liệu thí nghiệm do nhóm tự đo (không chứa bí mật)
+!loadtest/results/aws/**/tasks.csv
+!docs/evidence/selfheal-*.csv
 .env
 *.pem
 .aws/
