@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kết quả autoscaling – Nhóm 14</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  body { font-family: "Segoe UI", system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1d2330; }
+  header { background: #232f3e; color: #fff; padding: 20px 32px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 6px 0 0; color: #c9d1dc; font-size: 14px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; }
+  .card { background: #fff; border-radius: 10px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { margin: 0 0 4px; font-size: 17px; }
+  .card p { margin: 0 0 12px; color: #5b6574; font-size: 13px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+  .empty { padding: 40px; text-align: center; color: #5b6574; }
+  canvas { max-height: 340px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Autoscaling service ui trên ECS Fargate – so sánh 3 chế độ</h1>
+  <p>Trục ngang: phút tính từ T0 (lúc bắt đầu tăng tải). Vùng tô xám: giai đoạn giữ tải đỉnh. Dữ liệu từ <code>data.js</code> do <code>build-report.ps1</code> tạo.</p>
+</header>
+<main id="main">
+  <div class="card"><h2>Số task theo thời gian (desired)</h2><p>Baseline giữ 1 task; hai chế độ autoscaling tăng task khi tải tăng và giảm lại sau khi tải hết.</p><canvas id="tasks"></canvas></div>
+  <div class="card"><h2>CPU trung bình của service (CloudWatch, 1 phút)</h2><p>Đường đứt: mục tiêu CPU 50 % của chế độ cpu.</p><canvas id="cpu"></canvas></div>
+  <div class="grid2">
+    <div class="card"><h2>Độ trễ p95 / p99 (ms)</h2><p>Từ k6, toàn bộ lượt chạy.</p><canvas id="latency"></canvas></div>
+    <div class="card"><h2>Tỉ lệ request lỗi (%)</h2><p>k6 <code>http_req_failed</code>.</p><canvas id="errors"></canvas></div>
+  </div>
+</main>
+<script src="data.js"></script>
+<script>
+(function () {
+  var runs = window.EXPERIMENT_DATA || [];
+  if (!runs.length) {
+    document.getElementById('main').innerHTML = '<div class="card empty">Chưa có dữ liệu. Chạy <code>scripts/experiment/run-experiment.ps1</code> rồi mở lại trang này.</div>';
+    return;
+  }
+  var colors = { none: '#8a94a6', cpu: '#e8743b', requests: '#1f77b4' };
+  var hold = runs[0].holdMinutes || 6;
+  var holdBand = {
+    id: 'holdBand',
+    beforeDraw: function (chart) {
+      var x = chart.scales.x, a = chart.chartArea, ctx = chart.ctx;
+      if (!x) return;
+      ctx.save(); ctx.fillStyle = 'rgba(35,47,62,0.06)';
+      var x1 = x.getPixelForValue(2), x2 = x.getPixelForValue(2 + hold);
+      ctx.fillRect(x1, a.top, x2 - x1, a.bottom - a.top); ctx.restore();
+    }
+  };
+  var xAxis = { type: 'linear', title: { display: true, text: 'phút từ T0' } };
+
+  new Chart(document.getElementById('tasks'), {
+    type: 'line',
+    data: { datasets: runs.map(function (r) {
+      return { label: r.label, data: r.tasks.map(function (p) { return { x: p.x, y: p.desired }; }),
+               borderColor: colors[r.mode], backgroundColor: colors[r.mode], stepped: true, pointRadius: 0, borderWidth: 2.5 };
+    }) },
+    options: { scales: { x: xAxis, y: { beginAtZero: true, suggestedMax: 5, ticks: { stepSize: 1 }, title: { display: true, text: 'task' } } } },
+    plugins: [holdBand]
+  });
+
+  var cpuSets = runs.map(function (r) {
+    return { label: r.label, data: r.cpu, borderColor: colors[r.mode], backgroundColor: colors[r.mode], pointRadius: 2, tension: 0.2, borderWidth: 2 };
+  });
+  cpuSets.push({ label: 'Mục tiêu 50 %', data: [{ x: -2, y: 50 }, { x: 40, y: 50 }], borderColor: '#e8743b', borderDash: [6, 4], pointRadius: 0, borderWidth: 1 });
+  new Chart(document.getElementById('cpu'), {
+    type: 'line', data: { datasets: cpuSets },
+    options: { scales: { x: Object.assign({}, xAxis, { max: Math.max.apply(null, runs.map(function (r) { var l = r.cpu[r.cpu.length - 1]; return l ? l.x : 10; })) }),
+                         y: { beginAtZero: true, max: 100, title: { display: true, text: '% CPU' } } } },
+    plugins: [holdBand]
+  });
+
+  var labels = runs.map(function (r) { return r.label; });
+  new Chart(document.getElementById('latency'), {
+    type: 'bar',
+    data: { labels: labels, datasets: [
+      { label: 'p95', data: runs.map(function (r) { return r.p95; }), backgroundColor: runs.map(function (r) { return colors[r.mode]; }) },
+      { label: 'p99', data: runs.map(function (r) { return r.p99; }), backgroundColor: runs.map(function (r) { return colors[r.mode] + '88'; }) }
+    ] },
+    options: { scales: { y: { beginAtZero: true, title: { display: true, text: 'ms' } } } }
+  });
+  new Chart(document.getElementById('errors'), {
+    type: 'bar',
+    data: { labels: labels, datasets: [{ label: '% lỗi', data: runs.map(function (r) { return r.failRate == null ? null : +(r.failRate * 100).toFixed(2); }),
+      backgroundColor: runs.map(function (r) { return colors[r.mode]; }) }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: '%' } } } }
+  });
+})();
+</script>
+</body>
+</html>
