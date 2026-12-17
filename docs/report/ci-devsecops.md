@@ -1,6 +1,6 @@
 # CI/CD và DevSecOps của nhóm 14
 
-Bàn giao của C ngày 27/11/2026 cho mốc báo cáo 17/12. Các thay đổi trên nhánh `ci/security-checks` áp dụng chung sau khi A duyệt và merge. [PR #16](https://github.com/ngocthuan-tech/aws-cloud-native-autoscaling-lab/pull/16)
+Cập nhật ngày 17/12/2026. Nhánh của C đã đồng bộ với main `9f53a81`, gồm bản vá checkout (#18) và autoscaling UI (#20). A duyệt thay đổi trước khi áp dụng. [PR #16](https://github.com/ngocthuan-tech/aws-cloud-native-autoscaling-lab/pull/16)
 
 ## Từ commit đến ECS
 
@@ -27,7 +27,27 @@ Mỗi service dùng tag chứa SHA để truy ngược về commit nhóm. ECS d�
 | Quyền AWS | PR thông thường chạy kiểm tra tĩnh. OIDC cấp phiên ngắn hạn cho build, deploy hoặc plan theo trust policy riêng, giảm nhu cầu lưu và xoay vòng access key. Role build thao tác trên ECR nhóm, role deploy giới hạn ECS service và PassRole, role plan đọc state và metadata. | A duyệt và cấp role |
 | Báo cáo | Mỗi con số đi kèm service, commit, run URL và cách đo. Ghi riêng kết quả mock, kết quả CI và quan sát AWS. | C bàn giao D |
 
-### Kết quả trên image của nhóm và Terraform
+## Chấp nhận rủi ro có thời hạn
+
+| Phạm vi | Phát hiện và ảnh hưởng | Quyết định đến mốc 31/01/2027 |
+|---|---|---|
+| UI, cart, orders | Spring 6.2.19 từ nguồn upstream. Cart và orders có CVE-2026-47884 và CVE-2026-47890. UI có CVE-2026-47890 và CVE-2026-47892. Các thư viện vẫn có rủi ro khi xử lý yêu cầu HTTP. | A đề nghị chấp nhận tạm vì chuyển dòng Spring cần kiểm thử ứng dụng ngoài phạm vi lab. C giới hạn danh sách ba ID cho ba image Java, cả lúc build và khi quét lại digest ECR. B thử bản tương thích và C gỡ từng ID sau khi quét sạch. |
+| ECS task, TCP 443 | AWS-0104 cho phép kết nối tới mọi IPv4 trên cổng 443. Task bị xâm nhập có thể gửi dữ liệu tới đích ngoài nhóm. | Lab dùng public IP cho task, tránh chi phí NAT và VPC endpoint. ECR và CloudWatch Logs cần HTTPS. Chỉ rule egress 443 được miễn kiểm tra này. A rà lại đích cần thiết, chi phí endpoint, thử kéo image và ghi log trước khi thu hẹp đích. |
+
+Mỗi dòng trong [danh sách Spring](../../ci/spring/.trivyignore) có `exp:2027-01-31`. Rule mạng dùng cùng mốc. Trivy đánh giá lại khi lượt quét tiếp theo chạy sau hạn. Phát hiện còn tồn tại ở ngưỡng chặn sẽ làm job thất bại. A và C rà soát trước hạn hoặc ngay khi nguồn, mạng hay phạm vi triển khai thay đổi. Mọi gia hạn cần lý do và PR mới. Checkout và catalog dùng bộ kiểm tra đầy đủ. Để kiểm chứng, chạy lại Trivy trên cùng image với một bản sao danh sách có ngày trong quá khứ rồi so kết quả theo CVE.
+
+## Rà soát quyền tối thiểu ngày 17/12
+
+| Danh tính | Công việc và giới hạn | Điểm cần A kiểm tra khi kích hoạt |
+|---|---|---|
+| PR thông thường | Đọc source, kiểm thử và build. Chỉ job chọn service cần đọc Actions. | Cấu hình bảo vệ main và review mọi thay đổi workflow có quyền OIDC. |
+| Publisher | OIDC yêu cầu đúng repo, main và audience STS. Đọc layer, đẩy image, tra digest trên năm ECR của nhóm. Token ECR dùng tài nguyên * tại Singapore. | Kiểm tra tag bất biến, scan on push và digest đã quét trước deploy. |
+| Deployer | Đọc digest của service đã bật trong map IAM. Describe/UpdateService theo ARN cluster và service. PassRole giới hạn hai role của ECS và đích ecs-tasks.amazonaws.com. Describe/RegisterTaskDefinition dùng * với giới hạn vùng. | Quyền đăng ký revision vẫn rộng. A kiểm tra task family, role và container trước khi bật từng đích. Cả hai role dùng chung điều kiện main nên việc bảo vệ workflow trên main là bắt buộc. |
+| Plan | OIDC theo environment terraform-plan. Đọc một object state và liệt kê prefix workspace hoặc key backend. Chỉ đọc metadata hạ tầng, kể cả target, policy và tag autoscaling. Job đăng comment tách riêng, chỉ ghi PR. | State có thể chứa bí mật. Giới hạn environment ở main và rà đúng SHA trước khi chạy. Kiểm tra các API đọc thực tế khi A kích hoạt. |
+
+C đã đối chiếu mã workflow, lệnh AWS và policy Terraform. Terraform mock kiểm tra điều kiện tạo role, subject plan, tên thao tác đọc và ARN đích. Các policy document build/deploy được mô phỏng trong test nên hiệu lực IAM thực tế còn cần A xác nhận. Khi có AccessDenied, ghi tên API, resource và run để A đối chiếu trước khi sửa quyền.
+
+## Bằng chứng trước khi vá checkout và áp dụng ngoại lệ
 
 Cập nhật ngày 09/12. Trên PR #16 tại commit `316cd06`, cả năm job đã build được image. Kết quả dưới đây lấy từ bước quét image trên runner.
 
@@ -45,6 +65,14 @@ Terraform đã qua format, lint, validate và mock test trên PR. A có thể m�
 
 - **UI.** Trivy báo hai CRITICAL trên `spring-webflux 6.2.19`. B kiểm tra dependency tree của UI, chọn bản upstream đã vá hoặc một bộ Spring Boot/Cloud tương thích, build lại và thử luồng duyệt sản phẩm, giỏ hàng, checkout. Gắn link job quét đúng image ở commit đã sửa vào PR. Nhánh Spring 6.2 có bản sửa theo kênh hỗ trợ thương mại; chuyển dòng major cần kiểm thử tương thích. [CVE-2026-47890](https://spring.io/security/cve-2026-47890/) và [CVE-2026-47892](https://spring.io/security/cve-2026-47892/)
 - **Mạng.** Quét Terraform ban đầu có 2 HIGH và 2 CRITICAL. Thay đổi trong PR tắt cấp IP public mặc định của subnet, giới hạn ALB đến SG task trên cổng ứng dụng và thu hẹp egress của task. Còn 1 CRITICAL `AWS-0104` do HTTPS từ task vẫn có đích `0.0.0.0/0`. A đối chiếu endpoint thực tế cho image pull, log, datastore và dịch vụ ngoài trước khi siết tiếp. Nếu chọn đường riêng, lập plan cho ECR API/DKR, S3 và CloudWatch Logs theo nhu cầu, duyệt chi phí và thử image pull cùng log trước khi bỏ đường hiện tại. A kiểm tra cả các workload đang dùng subnet và cổng datastore riêng trước khi apply thay đổi mạng.
+
+## Kết quả sau khi đồng bộ main
+
+Ngày 14/12 A đã merge [bản vá checkout](https://github.com/ngocthuan-tech/aws-cloud-native-autoscaling-lab/pull/18). Bản local đã qua 12/12 kiểm thử tích hợp sau khi nâng proxy-addr lên 2.0.8 và cross-spawn lên 7.1.2. Ngày 17/12, Trivy 0.76.2 kiểm tra riêng [autoscaling.tf](../../infra/terraform/autoscaling.tf) và cả thư mục Terraform ở ngưỡng HIGH/CRITICAL. File autoscaling không phát sinh cảnh báo ở ngưỡng này. Trước ngoại lệ, toàn bộ module có AWS-0104. Sau ngoại lệ, Trivy ghi nhận bỏ qua đúng rule ở security.tf và trả mã 0. Kiểm tra này đánh giá cấu hình tĩnh. D dùng thí nghiệm AWS để xác nhận khả năng scale-out và scale-in.
+
+### Kiểm chứng ngày hết hạn
+
+Trivy quét các image Docker đã có trên máy ngày 17/12. Với cấu hình hiện hành, ui, cart, orders, catalog và checkout đều trả mã 0 ở ngưỡng CRITICAL. Khi thay mốc bằng 01/01/2020 trên bản sao tạm, ui trả mã 2 với 47890 và 47892, cart và orders trả mã 2 với 47884 và 47890. Bản sao rule mạng hết hạn cũng trả mã 2 với AWS-0104. Như vậy rủi ro Spring và mạng vẫn tồn tại. Khi đối chiếu với CI, dùng log của lần build mới vì image và dữ liệu scanner có thể thay đổi.
 
 ## Chạy Terraform plan có kiểm soát
 

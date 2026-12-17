@@ -12,10 +12,20 @@
 
 **Bằng chứng mới để mở ngay sau log đỏ của checkout.** Ngày 09/12, C đã build thử tại máy từ nhánh `ci/checkout-dependency`, commit `7fa7c20`. Nhóm dùng source checkout tại cùng SHA upstream, giữ license và chọn chế độ local của pipeline để khóa dependency. Sau khi nâng `proxy-addr` từ 2.0.7 lên 2.0.8, dữ liệu Trivy cập nhật còn báo CVE-2026-137199 ở `cross-spawn 7.0.6`. C nâng tiếp lên 7.1.2 theo phạm vi phiên bản sẵn có. Hai bộ kiểm thử tích hợp chạy với Redis và chế độ chaos đạt 12/12. Trivy 0.76.2 quét image Linux cuối với ngưỡng CRITICAL, trả mã 0 và ghi nhận 0 phát hiện mức này. Image ID là `sha256:ee3c50c2969a42d0df8ed8faa9a5bb8b287596d7b021dca920a5f0de6a45dbb8`. Bằng chứng này thuộc bản build local. PR #16 trên GitHub tại thời điểm kiểm tra vẫn ở `316cd06`.
 
+## Demo cuối kỳ trong 4 phút
+
+1. **Trước buổi demo.** A xác nhận main được bảo vệ, OIDC đã áp dụng, hai cờ publish/deploy và đích UI đã bật, có revision đang khỏe cùng URL ALB. B chuẩn bị PR thay đổi một dòng hiển thị trong nguồn UI local hoặc ghim manifest tới SHA upstream có khác biệt nhìn thấy được. Chạy trước để có log dự phòng vì riêng build từng mất 3 phút 42 giây.
+2. **Phút 1.** Mở Files changed, chỉ ra manifest, commit và matrix chọn UI. Mở log checkout cũ, sau đó mở [PR #18 đã merge](https://github.com/ngocthuan-tech/aws-cloud-native-autoscaling-lab/pull/18). Giải thích cách sửa dependency và 12 test tích hợp.
+3. **Phút 2.** Mở [ba ngoại lệ](../../ci/spring/.trivyignore), tên các service được áp dụng và phần kiểm chứng hết hạn trong [báo cáo](ci-devsecops.md). Giải thích rằng quét xanh khi có ngoại lệ vẫn đi kèm rủi ro. Chỉ ra kết quả kiểm tra autoscaling.tf.
+4. **Phút 3.** Với PR đã xanh và A duyệt, A merge. Mở Actions trên main, đối chiếu SHA, digest ECR và revision trên ECS từ run đã hoàn tất. Nếu run mới còn chạy, ghi rõ lần demo dùng bằng chứng của run nào. Khi AWS chưa kích hoạt, mở workflow và trình bày các điều kiện còn thiếu.
+5. **Phút 4.** B mở UI qua ALB, C trình bày elapsedSeconds và commitToHealthySeconds từ artifact khi đã có dữ liệu. Đối chiếu revision cũ và mới. Khi demo rollback, dùng bằng chứng từ buổi diễn tập theo [runbook](../cicd-runbook.md). Số đo ~59 giây của A thuộc thử nghiệm thay task bị dừng, cần đo riêng thời gian rollback revision lỗi.
+
 ## Câu hỏi phản biện
 
 | Câu hỏi | Ý trả lời |
 |---|---|
+| Hết hạn thì ai bật lại kiểm tra? | Ở lần quét sau hạn, Trivy đánh giá lại CVE. Khi thử mốc quá khứ trên bản sao, cả ba image Java và rule mạng đều trả mã 2. |
+| Vì sao vẫn chấp nhận egress 443? | Task cần ECR và CloudWatch Logs. Nhóm chấp nhận tạm rủi ro gửi dữ liệu ra ngoài để giới hạn chi phí lab và sẽ rà soát trước 31/01/2027. |
 | Vì sao dùng OIDC? | AWS kiểm tra danh tính workflow rồi cấp phiên ngắn hạn theo role. Quyền publish và deploy tách riêng. |
 | Làm sao biết ECS chạy đúng image? | Đối chiếu digest trong biên nhận ECR với image của container trong task revision vừa triển khai. |
 | Nếu ECS tự rollback thì CI có xanh không? | Pipeline kiểm tra đúng revision mong đợi. Revision lỗi vẫn khiến lượt deploy thất bại dù service cũ đã phục hồi. |
