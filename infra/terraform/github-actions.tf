@@ -127,7 +127,7 @@ data "aws_iam_policy_document" "github_deploy" {
   }
   statement {
     actions   = ["ecr:DescribeImages"]
-    resources = [for repo in aws_ecr_repository.service : repo.arn]
+    resources = [for key in keys(var.github_actions_ecs_services) : aws_ecr_repository.service[key].arn]
   }
 }
 

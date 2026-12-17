@@ -55,9 +55,16 @@ run "reviewed_plan_is_read_only" {
   assert {
     condition = alltrue([
       for action in flatten([for stmt in jsondecode(aws_iam_role_policy.github_plan[0].policy).Statement : flatten([stmt.Action])]) :
-      can(regex("^[a-z0-9]+:(List|Get|Describe)[A-Za-z]+$", action))
+      can(regex("^[a-z0-9-]+:(List|Get|Describe)[A-Za-z]+$", action))
     ])
     error_message = "The plan role must contain only named read operations."
+  }
+  assert {
+    condition = alltrue([
+      for action in ["DescribeScalableTargets", "DescribeScalingPolicies", "ListTagsForResource"] :
+      contains(flatten([for stmt in jsondecode(aws_iam_role_policy.github_plan[0].policy).Statement : stmt.Action]), "application-autoscaling:${action}")
+    ])
+    error_message = "Reviewed plans need read access to the scaling targets and policies in PR #20."
   }
 }
 

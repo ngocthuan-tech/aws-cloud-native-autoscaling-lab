@@ -32,7 +32,12 @@ resource "aws_iam_role_policy" "github_plan" {
     Version = "2012-10-17"
     Statement = [
       { Effect = "Allow", Action = "s3:GetObject", Resource = "arn:aws:s3:::group14-tfstate-ngocthuan-1029/capstone/terraform.tfstate" },
-      { Effect = "Allow", Action = "s3:ListBucket", Resource = "arn:aws:s3:::group14-tfstate-ngocthuan-1029" },
+      {
+        Effect    = "Allow"
+        Action    = "s3:ListBucket"
+        Resource  = "arn:aws:s3:::group14-tfstate-ngocthuan-1029"
+        Condition = { StringLike = { "s3:prefix" = ["env:/*", "capstone/terraform.tfstate"] } }
+      },
       {
         Effect = "Allow"
         Action = [
@@ -42,6 +47,8 @@ resource "aws_iam_role_policy" "github_plan" {
           "elasticloadbalancing:DescribeTargetGroups", "elasticloadbalancing:DescribeTargetGroupAttributes",
           "elasticloadbalancing:DescribeListeners", "elasticloadbalancing:DescribeListenerAttributes", "elasticloadbalancing:DescribeTags",
           "ecs:DescribeClusters", "ecs:DescribeServices", "ecs:DescribeTaskDefinition", "ecs:ListTagsForResource",
+          "application-autoscaling:DescribeScalableTargets", "application-autoscaling:DescribeScalingPolicies",
+          "application-autoscaling:ListTagsForResource",
           "ecr:DescribeRepositories", "ecr:GetLifecyclePolicy", "ecr:ListTagsForResource",
           "logs:DescribeLogGroups", "logs:ListTagsForResource", "logs:ListTagsLogGroup"
         ]
