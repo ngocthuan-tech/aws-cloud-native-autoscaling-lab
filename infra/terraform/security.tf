@@ -50,7 +50,9 @@ resource "aws_vpc_security_group_ingress_rule" "tasks_from_tasks" {
   to_port                      = var.container_port
 }
 
-# Cho task ra Internet để kéo image từ ECR
+# Lab avoids NAT and VPC endpoint costs. Tasks need HTTPS for ECR and CloudWatch Logs.
+# Review internet destinations with A before retaining this rule beyond the lab.
+#trivy:ignore:AWS-0104:exp:2027-01-31
 resource "aws_vpc_security_group_egress_rule" "tasks_all" {
   security_group_id = aws_security_group.tasks.id
   cidr_ipv4         = "0.0.0.0/0"

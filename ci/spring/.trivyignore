@@ -1,0 +1,5 @@
+# PR #16: upstream Spring 6.2.19. Major migration needs app compatibility tests.
+# A and C review before expiry. Remove each exception when B validates the fix.
+CVE-2026-47884 exp:2027-01-31
+CVE-2026-47890 exp:2027-01-31
+CVE-2026-47892 exp:2027-01-31

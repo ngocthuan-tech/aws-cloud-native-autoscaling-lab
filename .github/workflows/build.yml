@@ -98,7 +98,7 @@ jobs:
       - name: Scan built image for critical vulnerabilities
         env:
           SERVICE: ${{ matrix.service }}
-        run: trivy image --image-src docker --scanners vuln --severity CRITICAL --exit-code 2 --no-progress "group14/$SERVICE:sha-$GITHUB_SHA"
+        run: bash scripts/ci/scan-image.sh docker "group14/$SERVICE:sha-$GITHUB_SHA"
 
   publish:
     name: Publish ${{ matrix.service }}
@@ -175,7 +175,7 @@ jobs:
           SERVICE: ${{ matrix.service }}
         run: |
           image=$(jq -er .image "receipts/$SERVICE.json")
-          trivy image --image-src remote --scanners vuln --severity CRITICAL --exit-code 2 --no-progress "$image"
+          bash scripts/ci/scan-image.sh remote "$image"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: image-${{ matrix.service }}-${{ github.run_attempt }}
