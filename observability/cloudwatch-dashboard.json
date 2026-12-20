@@ -1,0 +1,227 @@
+{
+  "start": "-PT1H",
+  "periodOverride": "inherit",
+  "widgets": [
+    {
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 3,
+      "properties": {
+        "markdown": "## Group 14 — AWS ECS Autoscaling Lab (`group14-capstone-ui`)\n- **Cluster / Service:** `group14-capstone-cluster` / `group14-capstone-ui` (`ap-southeast-1`) | **Log group:** `/ecs/group14-capstone/ui`\n- **Chính sách so sánh:** `none` (min/max 1/1) · `cpu` (target `50%`, min/max 1/4, cooldown 60s/120s) · `requests` (target `1500` req/task/phút, min/max 1/4)\n- **Mốc thời gian autoscaling:** `T0` bắt đầu tăng tải → `T1` ECS đổi desired count → `T2` task mới healthy & nhận traffic → `T3` bắt đầu giảm tải → `T4` về mức nền 1 task"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 3,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ECS UI — CPU & Memory Utilization (%)",
+        "region": "ap-southeast-1",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "yAxis": {
+          "left": {
+            "label": "Percent (%)",
+            "showUnits": false,
+            "min": 0,
+            "max": 100
+          }
+        },
+        "annotations": {
+          "horizontal": [
+            {
+              "label": "CPU target (50%)",
+              "value": 50,
+              "color": "#ff7f0e"
+            }
+          ]
+        },
+        "metrics": [
+          [ "AWS/ECS", "CPUUtilization", "ClusterName", "group14-capstone-cluster", "ServiceName", "group14-capstone-ui", { "label": "CPU Utilization (%)" } ],
+          [ ".", "MemoryUtilization", ".", ".", ".", ".", { "label": "Memory Utilization (%)" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 3,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ECS UI — Task Count (Cần bật Container Insights)",
+        "region": "ap-southeast-1",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "yAxis": {
+          "left": {
+            "label": "Tasks",
+            "showUnits": false,
+            "min": 0,
+            "max": 5
+          }
+        },
+        "annotations": {
+          "horizontal": [
+            {
+              "label": "Max tasks (4)",
+              "value": 4,
+              "color": "#d62728"
+            }
+          ]
+        },
+        "metrics": [
+          [ "ECS/ContainerInsights", "DesiredTaskCount", "ClusterName", "group14-capstone-cluster", "ServiceName", "group14-capstone-ui", { "label": "Desired Tasks" } ],
+          [ ".", "RunningTaskCount", ".", ".", ".", ".", { "label": "Running Tasks" } ],
+          [ ".", "PendingTaskCount", ".", ".", ".", ".", { "label": "Pending Tasks" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 9,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ALB — Request Count Per Target (req/task/phút)",
+        "region": "ap-southeast-1",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Sum",
+        "yAxis": {
+          "left": {
+            "label": "Requests / target / min",
+            "showUnits": false,
+            "min": 0
+          }
+        },
+        "annotations": {
+          "horizontal": [
+            {
+              "label": "Requests target (1500/min)",
+              "value": 1500,
+              "color": "#2ca02c"
+            }
+          ]
+        },
+        "metrics": [
+          [ "AWS/ApplicationELB", "RequestCountPerTarget", "TargetGroup", "targetgroup/group14-capstone-ui-tg/<TG_SUFFIX>", "LoadBalancer", "app/group14-capstone-alb/<ALB_SUFFIX>", { "label": "RequestCountPerTarget" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 9,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ALB — Total Request Count (req/phút)",
+        "region": "ap-southeast-1",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Sum",
+        "yAxis": {
+          "left": {
+            "label": "Requests / min",
+            "showUnits": false,
+            "min": 0
+          }
+        },
+        "metrics": [
+          [ "AWS/ApplicationELB", "RequestCount", "TargetGroup", "targetgroup/group14-capstone-ui-tg/<TG_SUFFIX>", "LoadBalancer", "app/group14-capstone-alb/<ALB_SUFFIX>", { "label": "RequestCount" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 15,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ALB — Target Response Time (giây)",
+        "region": "ap-southeast-1",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "yAxis": {
+          "left": {
+            "label": "Seconds (s)",
+            "showUnits": false,
+            "min": 0
+          }
+        },
+        "metrics": [
+          [ "AWS/ApplicationELB", "TargetResponseTime", "TargetGroup", "targetgroup/group14-capstone-ui-tg/<TG_SUFFIX>", "LoadBalancer", "app/group14-capstone-alb/<ALB_SUFFIX>", { "stat": "Average", "label": "avg" } ],
+          [ "...", { "stat": "p95", "label": "p95" } ],
+          [ "...", { "stat": "p99", "label": "p99" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 15,
+      "width": 6,
+      "height": 6,
+      "properties": {
+        "title": "ALB — HTTP 5xx Errors",
+        "region": "ap-southeast-1",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Sum",
+        "yAxis": {
+          "left": {
+            "label": "Count",
+            "showUnits": false,
+            "min": 0
+          }
+        },
+        "metrics": [
+          [ "AWS/ApplicationELB", "HTTPCode_Target_5XX_Count", "TargetGroup", "targetgroup/group14-capstone-ui-tg/<TG_SUFFIX>", "LoadBalancer", "app/group14-capstone-alb/<ALB_SUFFIX>", { "label": "Target 5xx" } ],
+          [ "AWS/ApplicationELB", "HTTPCode_ELB_5XX_Count", "LoadBalancer", "app/group14-capstone-alb/<ALB_SUFFIX>", { "label": "ELB 5xx" } ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 18,
+      "y": 15,
+      "width": 6,
+      "height": 6,
+      "properties": {
+        "title": "ALB — Healthy / Unhealthy Targets",
+        "region": "ap-southeast-1",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "yAxis": {
+          "left": {
+            "label": "Targets",
+            "showUnits": false,
+            "min": 0,
+            "max": 5
+          }
+        },
+        "metrics": [
+          [ "AWS/ApplicationELB", "HealthyHostCount", "TargetGroup", "targetgroup/group14-capstone-ui-tg/<TG_SUFFIX>", "LoadBalancer", "app/group14-capstone-alb/<ALB_SUFFIX>", { "label": "Healthy", "color": "#2ca02c" } ],
+          [ ".", "UnHealthyHostCount", ".", ".", ".", ".", { "label": "Unhealthy", "color": "#d62728" } ]
+        ]
+      }
+    }
+  ]
+}
