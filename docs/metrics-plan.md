@@ -93,16 +93,23 @@ Nếu không lấy được một mốc chính xác, ghi nguồn dữ liệu và
 - Commit 4a1e2f5 đã được push lên test/k6-smoke; trạng thái tạo/review PR chưa được xác nhận trong nhật ký này.
 - Tag image đã được xác nhận; digest image chưa được ghi nhận.
 
+### Ngày 20–21/12/2026 — Chuẩn bị observability, run sheet và kịch bản AWS (nhánh `obs/aws-experiment-prep`)
+
+- Tạo mẫu CloudWatch dashboard tại `observability/cloudwatch-dashboard.json` và hướng dẫn import tại `observability/README.md` (bám theo tên tài nguyên trong `infra/terraform/`, giữ placeholder `<ALB_SUFFIX>`/`<TG_SUFFIX>` vì ALB đổi ARN mỗi khi bật/tắt `enable_runtime`; ghi chú rõ `containerInsights` đang đặt `"disabled"` trong `infra/terraform/ecs.tf`).
+- Dọn định dạng Markdown và bổ sung tag `Retail Store v1.6.3` cho `loadtest/results/local-browse-20261206-2351.md`.
+- Điền trước phần khung cố định của `loadtest/results/aws-experiment-run-sheet.md` (region `ap-southeast-1`, cluster/service/target group, thông số scaling mặc định cho `none`/`cpu`/`requests`, `k6 v2.3.0`, kịch bản `aws_step.js`).
+- Bổ sung hai kịch bản k6 còn thiếu tại `loadtest/scenarios/aws_spike.js` và `loadtest/scenarios/aws_soak.js` (cùng quy ước `aws_step.js`, có `abortOnFail: false`).
+
 ### Bằng chứng và giới hạn hiện tại
 
 - Lượt chạy ngày 06/12 là baseline local trên Docker Desktop; chưa gửi tải tới ALB của nhóm.
-- Chưa có kết quả CloudWatch, thời gian scale-out/scale-in hoặc so sánh policy CPU với request trên AWS.
-- Đã chuẩn bị mẫu ghi thí nghiệm tại loadtest/results/aws-experiment-run-sheet.md; mẫu hiện còn để trống và chưa được commit.
-- Cần A xác nhận ALB, ECS service/target group, policy và giới hạn autoscaling, quyền đọc CloudWatch, khung giờ cùng giới hạn tải trước khi chạy AWS.
+- Chưa có kết quả CloudWatch, thời gian scale-out/scale-in hoặc so sánh policy CPU với request trên AWS (`loadtest/results/aws/`, `loadtest/results/aws-summary.md` và `loadtest/report/data.js` chưa có dữ liệu).
+- Chưa có số liệu build sau khi thêm Trivy, số liệu deploy thực tế (`elapsedSeconds`, `commitToHealthySeconds`) và số liệu diễn tập rollback từ C/A.
+- Cần A xác nhận các thông số trước khi chạy AWS: khung giờ, giới hạn `PEAK_VUS`/`HOLD`, điều kiện dừng, việc bật `containerInsights` trong `ecs.tf`, và thống nhất ngưỡng lỗi (`rate<0.01` trong kế hoạch/local so với `rate<0.05` trong kịch bản AWS).
 
 ### Công việc tiếp theo của D
 
-1. Hoàn tất PR cho commit 4a1e2f5 và đề nghị A review.
-2. Điền run sheet sau khi A xác nhận cấu hình và điều kiện thử nghiệm.
-3. Chuẩn bị dashboard CloudWatch cho ECS, ALB và các mốc T0–T4.
-4. Sau khi được A chấp thuận, chạy cùng kịch bản dưới từng policy; lưu JSON, dashboard evidence và ghi chú AWS riêng với baseline local.
+1. Push nhánh `obs/aws-experiment-prep`, mở PR gửi A review (đồng thời kiểm tra lại trạng thái PR cũ của commit `4a1e2f5` trên `test/k6-smoke`).
+2. Chờ A xác nhận điều kiện chạy tải, quyền đọc CloudWatch và bật hạ tầng; sau đó chạy 3 chế độ (`none`, `cpu`, `requests`), nhập dashboard CloudWatch và chụp bằng chứng `T0–T4`, ECS Events, Alarms.
+3. Chạy `scripts/experiment/build-report.ps1` để xuất `loadtest/results/aws-summary.md` và cập nhật `loadtest/report/data.js`; điền kín `aws-experiment-run-sheet.md` và bàn giao số liệu cho A cập nhật mục 5.2 báo cáo hạ tầng.
+4. Chờ C/A hoàn tất deploy thật và diễn tập rollback để thu thập thời gian build có Trivy, `commitToHealthySeconds` và thời gian rollback.
