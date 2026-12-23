@@ -12,7 +12,7 @@ Thư mục này chứa định nghĩa CloudWatch dashboard bám theo `docs/metri
 |---|---|---|
 | CPU & Memory Utilization | `AWS/ECS` (`CPUUtilization`, `MemoryUtilization`) | Có sẵn; đường mục tiêu CPU 50% |
 | Task Count | `ECS/ContainerInsights` (`DesiredTaskCount`, `RunningTaskCount`, `PendingTaskCount`) | **Cần bật Container Insights** trong `infra/terraform/ecs.tf` |
-| Request Count Per Target | `AWS/ApplicationELB` (`RequestCountPerTarget`) | Đường mục tiêu 1500 req/task/phút |
+| Request Count Per Target | `AWS/ApplicationELB` (`RequestCountPerTarget`) | Đường mục tiêu 9000 req/task/phút |
 | Total Request Count | `AWS/ApplicationELB` (`RequestCount`) | Chu kỳ 60 giây |
 | Target Response Time | `AWS/ApplicationELB` (`TargetResponseTime`) | Hiển thị `avg`, `p95`, `p99` |
 | HTTP 5xx Errors | `AWS/ApplicationELB` (`HTTPCode_Target_5XX_Count`, `HTTPCode_ELB_5XX_Count`) | Theo dõi lỗi trong lúc scale/tắt task |
