@@ -7,7 +7,9 @@
 | Lượt | Chế độ | Bắt đầu | Tải đỉnh / giữ | min / max task | Mục tiêu | Image | Commit |
 |---|---|---|---|---|---|---|---|
 | none-20261223-1453 | Không autoscaling (baseline) | 2026-12-23T14:56:09+07:00 | 120 VU / 8m | 1 / 1 (cố định) | - | `public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3` | `6031f8e` |
+| none-20261223-1538 | Không autoscaling (baseline) | 2026-12-23T15:40:42+07:00 | 240 VU / 12m | 1 / 1 (cố định) | - | `public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3` | `2007398` |
 | cpu-20261223-1334 | Target tracking theo CPU | 2026-12-23T13:37:47+07:00 | 120 VU / 8m | 1 / 4 | CPU 50 % | `public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3` | `6031f8e` |
+| cpu-slowstart-20261223-1519 | Target tracking theo CPU + slow start 120 s | 2026-12-23T15:20:35+07:00 | 240 VU / 12m | 1 / 4 | CPU 50 % | `public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3` | `2007398` |
 | requests-20261223-1419 | Target tracking theo request/task (ALB) | 2026-12-23T14:20:52+07:00 | 120 VU / 8m | 1 / 4 | 9000 request/task/phút | `public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3` | `6031f8e` |
 
 ## Phía người dùng (k6)
@@ -15,7 +17,9 @@
 | Lượt | Tổng request | Request/s | Request thành công/s | Tỉ lệ lỗi | p50 (ms) | p95 (ms) | p99 (ms) |
 |---|---|---|---|---|---|---|---|
 | none-20261223-1453 | 236594 | 328.4 | 328.4 | 0 % | 12 | 99 | 196 |
+| none-20261223-1538 | 252713 | 263.2 | 263.2 | 0 % | 494 | 1108 | 1403 |
 | cpu-20261223-1334 | 150117 | 208.4 | 208.4 | 0 % | 111 | 704 | 1678 |
+| cpu-slowstart-20261223-1519 | 399545 | 416 | 416 | 0 % | 99 | 813 | 1401 |
 | requests-20261223-1419 | 195435 | 271.4 | 271.4 | 0 % | 11 | 304 | 1696 |
 
 ## Phía hệ thống và autoscaling
@@ -23,12 +27,14 @@
 | Lượt | CPU TB lúc giữ đỉnh | CPU đỉnh (1 phút) | p95 tại ALB: TB / cao nhất (ms) | Request/phút đỉnh (ALB) | 5xx ALB / target | Task tối đa | T1−T0 (s) | T2−T0 (s) | T4−T3 (s) |
 |---|---|---|---|---|---|---|---|---|---|
 | none-20261223-1453 | 96.7 % | 99.6 % | 100 / 109 | 24646 | n/a / n/a | 1 | n/a | n/a | n/a |
+| none-20261223-1538 | 99.9 % | 100 % | 1154 / 1217 | 18185 | n/a / n/a | 1 | n/a | n/a | n/a |
 | cpu-20261223-1334 | 85 % | 100 % | 847 / 2657 | 17262 | 1 / n/a | 4 | 359 | 446 | chưa quan sát |
+| cpu-slowstart-20261223-1519 | 84.1 % | 100 % | 849 / 1460 | 44959 | 2 / n/a | 4 | 382 | 457 | chưa quan sát |
 | requests-20261223-1419 | 70.8 % | 100 % | 973 / 3723 | 24641 | 1 / n/a | 4 | 336 | 431 | chưa quan sát |
 
 **Định nghĩa mốc** (theo `docs/metrics-plan.md`): T0 = bắt đầu tăng tải, T1 = ECS tăng desired count, T2 = task mới healthy trên ALB, T3 = bắt đầu giảm tải, T4 = desired count về 1.
 
-**Giới hạn:** trạng thái task lấy mẫu khoảng 10–15 giây một lần nên T1/T2/T4 sai số cỡ đó; số liệu CloudWatch theo chu kỳ 1 phút; máy tạo tải: Fargate task k6 trong AWS (ap-southeast-1, 1 vCPU); mỗi chế độ chạy 1 lượt.
+**Giới hạn:** trạng thái task lấy mẫu khoảng 10–15 giây một lần nên T1/T2/T4 sai số cỡ đó; số liệu CloudWatch theo chu kỳ 1 phút; máy tạo tải: Fargate task k6 trong AWS (ap-southeast-1, 1 vCPU), Fargate task k6 trong AWS (ap-southeast-1, 2 vCPU); mỗi chế độ chạy 1 lượt.
 
 ## Diễn biến theo phút
 
@@ -49,6 +55,28 @@
 | 15:07 | 1 | 1 | 79.9 % | 17686 | 89 |
 | 15:08 | 1 | 1 | 5.5 % | 404 | 3 |
 
+### none-20261223-1538
+
+| Giờ | Desired | Healthy | CPU | Request/phút | p95 tại ALB (ms) |
+|---|---|---|---|---|---|
+| 15:41 | 1 | 1 | 16.6 % | 1949 | 63 |
+| 15:42 | 1 | 1 | 77.1 % | 16026 | 356 |
+| 15:43 | 1 | 1 | 99.8 % | 16927 | 968 |
+| 15:44 | 1 | 1 | 99.9 % | 16474 | 1217 |
+| 15:45 | 1 | 1 | 99.9 % | 17093 | 1176 |
+| 15:46 | 1 | 1 | 100 % | 17038 | 1145 |
+| 15:47 | 1 | 1 | 99.9 % | 17213 | 1183 |
+| 15:48 | 1 | 1 | 99.8 % | 17017 | 1146 |
+| 15:49 | 1 | 1 | 99.9 % | 17331 | 1079 |
+| 15:50 | 1 | 1 | 99.9 % | 17055 | 1199 |
+| 15:51 | 1 | 1 | 99.9 % | 17612 | 1119 |
+| 15:52 | 1 | 1 | 99.9 % | 17732 | 1138 |
+| 15:53 | 1 | 1 | 99.9 % | 17151 | 1133 |
+| 15:54 | 1 | 1 | 99.8 % | 17631 | 1182 |
+| 15:55 | 1 | 1 | 99.9 % | 18185 | 1124 |
+| 15:56 | 1 | 1 | 85.4 % | 10204 | 412 |
+| 15:57 | 1 | 1 | 1.1 % | 0 | n/a |
+
 ### cpu-20261223-1334
 
 | Giờ | Desired | Healthy | CPU | Request/phút | p95 tại ALB (ms) |
@@ -66,6 +94,28 @@
 | 13:48 | 4 | 3 | 65.8 % | 12752 | 990 |
 | 13:49 | 4 | 4 | 50.3 % | 6397 | 473 |
 | 13:50 | 4 | 4 | 1.3 % | 0 | n/a |
+
+### cpu-slowstart-20261223-1519
+
+| Giờ | Desired | Healthy | CPU | Request/phút | p95 tại ALB (ms) |
+|---|---|---|---|---|---|
+| 15:21 | 1 | 1 | 8.1 % | 3196 | 4 |
+| 15:22 | 1 | 1 | 78.3 % | 22101 | 197 |
+| 15:23 | 1 | 1 | 99.9 % | 23982 | 624 |
+| 15:24 | 1 | 1 | 99.9 % | 24094 | 708 |
+| 15:25 | 1 | 1 | 100 % | 24229 | 681 |
+| 15:26 | 1 | 1 | 99.9 % | 22257 | 833 |
+| 15:27 | 2 | 1 | 99.9 % | 23868 | 620 |
+| 15:28 | 2 | 1 | 83.3 % | 23634 | 688 |
+| 15:29 | 2 | 2 | 93.8 % | 27525 | 595 |
+| 15:30 | n/a | n/a | 86.5 % | 26967 | 1408 |
+| 15:31 | 4 | 2 | 63.5 % | 24288 | 1460 |
+| 15:32 | 4 | 4 | 61.2 % | 25329 | 1219 |
+| 15:33 | 4 | 4 | 84.2 % | 44959 | 298 |
+| 15:34 | 4 | 4 | 73.6 % | 38136 | 873 |
+| 15:35 | 4 | 4 | 63.3 % | 35458 | 809 |
+| 15:36 | 4 | 4 | 34.7 % | 9418 | 90 |
+| 15:37 | 4 | 4 | 2.8 % | 6 | 281 |
 
 ### requests-20261223-1419
 

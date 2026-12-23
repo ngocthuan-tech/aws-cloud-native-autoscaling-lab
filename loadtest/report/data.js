@@ -385,6 +385,501 @@ window.EXPERIMENT_DATA = [
                 ]
     },
     {
+        "runId":  "none-20261223-1538",
+        "mode":  "none",
+        "label":  "Không autoscaling (baseline)",
+        "slowStart":  0,
+        "holdMinutes":  12,
+        "p95":  1108.3485996,
+        "p99":  1403.0534667600002,
+        "albP95":  1153.5487459442468,
+        "failRate":  3.9570580065133173E-06,
+        "maxDesired":  1,
+        "tasks":  [
+                      {
+                          "x":  -1.57,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  -1.33,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  -1.11,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  -0.89,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  -0.66,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  -0.44,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  -0.19,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  0.05,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  0.28,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  0.49,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  0.73,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  0.96,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  1.19,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  1.42,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  1.66,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  1.9,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  2.13,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  2.36,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  2.59,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  2.82,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  3.06,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  3.29,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  3.53,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  3.78,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  4.01,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  4.24,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  4.46,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  4.69,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  4.91,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  5.17,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  5.47,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  5.69,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  5.93,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  6.2,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  6.43,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  6.66,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  6.88,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  7.1,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  7.35,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  7.64,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  7.87,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  8.1,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  8.35,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  8.71,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  8.94,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  9.18,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  9.41,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  9.64,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  9.86,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  10.09,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  10.31,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  10.56,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  10.81,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  11.03,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  11.27,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  11.49,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  11.71,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  11.95,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  12.21,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  12.41,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  12.64,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  12.89,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  13.12,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  13.36,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  13.59,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  13.83,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  14.09,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  14.33,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  14.55,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  14.77,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  14.99,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  15.23,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  15.45,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  15.69,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  15.92,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  16.16,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  16.42,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  16.73,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  16.99,
+                          "desired":  1,
+                          "running":  1
+                      }
+                  ],
+        "cpu":  [
+                    {
+                        "x":  -4.7,
+                        "y":  2.8
+                    },
+                    {
+                        "x":  -3.7,
+                        "y":  1.9
+                    },
+                    {
+                        "x":  -2.7,
+                        "y":  1.4
+                    },
+                    {
+                        "x":  -1.7,
+                        "y":  1.8
+                    },
+                    {
+                        "x":  -0.7,
+                        "y":  16.6
+                    },
+                    {
+                        "x":  0.3,
+                        "y":  77.1
+                    },
+                    {
+                        "x":  1.3,
+                        "y":  99.8
+                    },
+                    {
+                        "x":  2.3,
+                        "y":  99.9
+                    },
+                    {
+                        "x":  3.3,
+                        "y":  99.9
+                    },
+                    {
+                        "x":  4.3,
+                        "y":  100
+                    },
+                    {
+                        "x":  5.3,
+                        "y":  99.9
+                    },
+                    {
+                        "x":  6.3,
+                        "y":  99.8
+                    },
+                    {
+                        "x":  7.3,
+                        "y":  99.9
+                    },
+                    {
+                        "x":  8.3,
+                        "y":  99.9
+                    },
+                    {
+                        "x":  9.3,
+                        "y":  99.9
+                    },
+                    {
+                        "x":  10.3,
+                        "y":  99.9
+                    },
+                    {
+                        "x":  11.3,
+                        "y":  99.9
+                    },
+                    {
+                        "x":  12.3,
+                        "y":  99.8
+                    },
+                    {
+                        "x":  13.3,
+                        "y":  99.9
+                    },
+                    {
+                        "x":  14.3,
+                        "y":  85.4
+                    },
+                    {
+                        "x":  15.3,
+                        "y":  1.1
+                    }
+                ]
+    },
+    {
         "runId":  "cpu-20261223-1334",
         "mode":  "cpu",
         "label":  "Target tracking theo CPU",
@@ -1231,6 +1726,461 @@ window.EXPERIMENT_DATA = [
                     {
                         "x":  30.22,
                         "y":  1.1
+                    }
+                ]
+    },
+    {
+        "runId":  "cpu-slowstart-20261223-1519",
+        "mode":  "cpu",
+        "label":  "Target tracking theo CPU + slow start 120 s",
+        "slowStart":  120,
+        "holdMinutes":  12,
+        "p95":  813.2686915999991,
+        "p99":  1400.80974344,
+        "albP95":  849.33380338450718,
+        "failRate":  1.2514234942246804E-05,
+        "maxDesired":  4,
+        "tasks":  [
+                      {
+                          "x":  -1.58,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  -1.28,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  -1.02,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  -0.8,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  -0.57,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  -0.32,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  -0.04,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  0.18,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  0.42,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  0.72,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  0.98,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  1.24,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  1.48,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  1.74,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  1.99,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  2.25,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  2.52,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  2.77,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  3.01,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  3.23,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  3.5,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  3.75,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  3.99,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  4.28,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  4.59,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  4.85,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  5.11,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  5.35,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  5.6,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  5.85,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  6.12,
+                          "desired":  1,
+                          "running":  1
+                      },
+                      {
+                          "x":  6.36,
+                          "desired":  2,
+                          "running":  1
+                      },
+                      {
+                          "x":  6.59,
+                          "desired":  2,
+                          "running":  1
+                      },
+                      {
+                          "x":  6.91,
+                          "desired":  2,
+                          "running":  1
+                      },
+                      {
+                          "x":  7.14,
+                          "desired":  2,
+                          "running":  2
+                      },
+                      {
+                          "x":  7.37,
+                          "desired":  2,
+                          "running":  2
+                      },
+                      {
+                          "x":  7.61,
+                          "desired":  2,
+                          "running":  2
+                      },
+                      {
+                          "x":  7.86,
+                          "desired":  2,
+                          "running":  2
+                      },
+                      {
+                          "x":  8.14,
+                          "desired":  2,
+                          "running":  2
+                      },
+                      {
+                          "x":  9.58,
+                          "desired":  4,
+                          "running":  2
+                      },
+                      {
+                          "x":  9.83,
+                          "desired":  4,
+                          "running":  2
+                      },
+                      {
+                          "x":  10.06,
+                          "desired":  4,
+                          "running":  3
+                      },
+                      {
+                          "x":  10.34,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  10.61,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  10.86,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  11.19,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  11.42,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  11.7,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  11.95,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  12.2,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  12.44,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  12.68,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  12.92,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  13.17,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  13.41,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  13.65,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  13.89,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  14.13,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  14.38,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  14.62,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  14.88,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  15.11,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  15.39,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  15.63,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  15.87,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  16.1,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  16.36,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  16.61,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  16.83,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  17.06,
+                          "desired":  4,
+                          "running":  4
+                      },
+                      {
+                          "x":  17.29,
+                          "desired":  4,
+                          "running":  4
+                      }
+                  ],
+        "cpu":  [
+                    {
+                        "x":  -4.58,
+                        "y":  0.7
+                    },
+                    {
+                        "x":  -3.58,
+                        "y":  0.7
+                    },
+                    {
+                        "x":  -2.58,
+                        "y":  0.7
+                    },
+                    {
+                        "x":  -1.58,
+                        "y":  1
+                    },
+                    {
+                        "x":  -0.58,
+                        "y":  8.1
+                    },
+                    {
+                        "x":  0.42,
+                        "y":  78.3
+                    },
+                    {
+                        "x":  1.42,
+                        "y":  99.9
+                    },
+                    {
+                        "x":  2.42,
+                        "y":  99.9
+                    },
+                    {
+                        "x":  3.42,
+                        "y":  100
+                    },
+                    {
+                        "x":  4.42,
+                        "y":  99.9
+                    },
+                    {
+                        "x":  5.42,
+                        "y":  99.9
+                    },
+                    {
+                        "x":  6.42,
+                        "y":  83.3
+                    },
+                    {
+                        "x":  7.42,
+                        "y":  93.8
+                    },
+                    {
+                        "x":  8.42,
+                        "y":  86.5
+                    },
+                    {
+                        "x":  9.42,
+                        "y":  63.5
+                    },
+                    {
+                        "x":  10.42,
+                        "y":  61.2
+                    },
+                    {
+                        "x":  11.42,
+                        "y":  84.2
+                    },
+                    {
+                        "x":  12.42,
+                        "y":  73.6
+                    },
+                    {
+                        "x":  13.42,
+                        "y":  63.3
+                    },
+                    {
+                        "x":  14.42,
+                        "y":  34.7
+                    },
+                    {
+                        "x":  15.42,
+                        "y":  2.8
                     }
                 ]
     },
