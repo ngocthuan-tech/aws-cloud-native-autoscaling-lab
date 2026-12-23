@@ -65,7 +65,7 @@ function Get-TfValue($Outputs, [string]$Name) {
 # terraform apply co hoi xac nhan (go 'yes'), tru khi dung -AutoApprove.
 function Invoke-TfApply {
     param([string[]]$Vars, [switch]$AutoApprove)
-    $tfArgs = @('apply', '-input=false')
+    $tfArgs = @('apply')
     foreach ($v in $Vars) { $tfArgs += @('-var', $v) }
     if ($AutoApprove) { $tfArgs += '-auto-approve' }
     Push-Location $Script:TfDir
@@ -157,3 +157,4 @@ function Reset-UiService([string]$Cluster, [string]$Service, [string]$AlbUrl, [s
     $healthy = Get-HealthyCount $TgArn
     Write-Note "San sang: HTTP 200 on dinh, healthy targets = $healthy"
 }
+
