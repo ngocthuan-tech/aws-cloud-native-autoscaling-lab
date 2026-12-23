@@ -78,7 +78,7 @@ $image = $taskDef.taskDefinition.containerDefinitions[0].image
 $commit = (& git -C $Script:RepoRoot rev-parse HEAD | Out-String).Trim()
 $k6Version = (& k6 version | Out-String).Trim()
 $loadGenerator = "$env:COMPUTERNAME (Windows, mang ca nhan)"
-if ($FromAws) { $loadGenerator = "Fargate task k6 trong AWS ($($Script:Region), 1 vCPU)" }
+if ($FromAws) { $loadGenerator = "Fargate task k6 trong AWS ($($Script:Region), 2 vCPU)" }
 
 # ---------- 3. Bo ghi trang thai task chay nen ----------
 Write-Step '3/6 Bat bo ghi trang thai task (moi ~10 giay)'
@@ -214,3 +214,4 @@ Write-Host ''
 Write-Host "XONG luot $RunId. So lieu: $outDir" -ForegroundColor Green
 Write-Host 'Ha tang VAN DANG BAT (tinh tien theo gio). Chay luot tiep theo, hoac tat bang:' -ForegroundColor Yellow
 Write-Host '    .\scripts\experiment\stop-runtime.ps1' -ForegroundColor Yellow
+

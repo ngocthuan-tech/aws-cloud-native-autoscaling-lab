@@ -193,8 +193,8 @@ function Invoke-K6FromAws {
         family                  = "$($Script:Project)-k6"
         requiresCompatibilities = @('FARGATE')
         networkMode             = 'awsvpc'
-        cpu                     = '1024'
-        memory                  = '2048'
+        cpu                     = '2048'
+        memory                  = '4096'
         executionRoleArn        = (Get-TfValue $TfOutputs 'ecs_execution_role_arn')
         containerDefinitions    = @(@{
             name             = 'k6'
@@ -276,3 +276,4 @@ function Invoke-K6FromAws {
     Write-Host ("    Do tre p99     : {0:N0} ms" -f $m.http_req_duration.'p(99)')
     return [pscustomobject]@{ StartedAt = $startedAt; Json = $jsonText; Version = $parts[2] }
 }
+
