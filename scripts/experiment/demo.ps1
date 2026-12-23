@@ -14,7 +14,8 @@ param(
     [string]$Hold = '4m',
     [string]$AwsProfile,
     [switch]$AutoApprove,
-    [switch]$FromAws
+    [switch]$FromAws,
+    [int]$SlowStart = 120
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,7 +27,7 @@ $tf = Get-TfOutputs
 $scaling = Get-TfValue $tf 'ui_scaling_config'
 if (-not (Get-TfValue $tf 'ui_service_name') -or -not $scaling -or $scaling.mode -ne $Mode) {
     Write-Step "Bat runtime che do $Mode (go 'yes' khi terraform hoi; ALB moi tao mat ~3-5 phut)"
-    Invoke-TfApply -Vars @('enable_runtime=true', "ui_scaling_mode=$Mode") -AutoApprove:$AutoApprove
+    Invoke-TfApply -Vars @('enable_runtime=true', "ui_scaling_mode=$Mode", "ui_slow_start=$SlowStart") -AutoApprove:$AutoApprove
     $tf = Get-TfOutputs
 }
 $albUrl  = Get-TfValue $tf 'alb_url'

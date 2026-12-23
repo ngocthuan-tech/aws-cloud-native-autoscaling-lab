@@ -1,0 +1,34 @@
+[
+    {
+        "createdAt":  "2026-12-23T14:54:57+07:00",
+        "message":  "(service group14-capstone-ui) has reached a steady state."
+    },
+    {
+        "createdAt":  "2026-12-23T14:54:57+07:00",
+        "message":  "(service group14-capstone-ui, taskSet ecs-svc/4668041545345440607) has begun draining connections on 1 tasks."
+    },
+    {
+        "createdAt":  "2026-12-23T14:54:57+07:00",
+        "message":  "(service group14-capstone-ui) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:203535410469:targetgroup/group14-capstone-ui-tg/083445c80588bf88)"
+    },
+    {
+        "createdAt":  "2026-12-23T14:54:48+07:00",
+        "message":  "(service group14-capstone-ui) has stopped 1 running tasks: (task 92e51e973e4b4a3e80b246f3fb886589)."
+    },
+    {
+        "createdAt":  "2026-12-23T14:53:28+07:00",
+        "message":  "(service group14-capstone-ui) has reached a steady state."
+    },
+    {
+        "createdAt":  "2026-12-23T14:53:28+07:00",
+        "message":  "(service group14-capstone-ui, taskSet ecs-svc/4668041545345440607) has begun draining connections on 1 tasks."
+    },
+    {
+        "createdAt":  "2026-12-23T14:53:28+07:00",
+        "message":  "(service group14-capstone-ui) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:203535410469:targetgroup/group14-capstone-ui-tg/083445c80588bf88)"
+    },
+    {
+        "createdAt":  "2026-12-23T14:53:17+07:00",
+        "message":  "(service group14-capstone-ui) has stopped 1 running tasks: (task 38002a08528b4338863e7fadc838101b)."
+    }
+]

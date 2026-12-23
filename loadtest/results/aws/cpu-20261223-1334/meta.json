@@ -1,0 +1,30 @@
+{
+    "runId":  "cpu-20261223-1334",
+    "mode":  "cpu",
+    "peakVus":  120,
+    "hold":  "8m",
+    "scalingConfig":  {
+                          "cpu_target":  50,
+                          "max_tasks":  4,
+                          "min_tasks":  1,
+                          "mode":  "cpu",
+                          "requests_per_target":  9000,
+                          "scale_in_cooldown":  120,
+                          "scale_out_cooldown":  60
+                      },
+    "startedAt":  "2026-12-23T13:37:47+07:00",
+    "t0":  "2026-12-23T13:38:47+07:00",
+    "t3":  "2026-12-23T13:48:47+07:00",
+    "k6EndedAt":  "2026-12-23T13:50:06+07:00",
+    "t4Observed":  null,
+    "endedAt":  "2026-12-23T14:10:47+07:00",
+    "k6ExitCode":  null,
+    "k6Version":  "k6 v2.4.0 (commit/dd9395906d, go1.27.3, linux/amd64)",
+    "image":  "public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3",
+    "commit":  "6031f8ed3ad8597010e750e47db2388dc4e00c66",
+    "cluster":  "group14-capstone-cluster",
+    "service":  "group14-capstone-ui",
+    "region":  "ap-southeast-1",
+    "loadGenerator":  "Fargate task k6 trong AWS (ap-southeast-1, 1 vCPU)",
+    "note":  "tasks.csv lay mau ~10-15 giay mot lan, nen T1/T2/T4 co sai so cung khoang do."
+}

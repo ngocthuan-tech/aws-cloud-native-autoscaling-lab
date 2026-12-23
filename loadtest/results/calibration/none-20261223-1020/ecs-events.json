@@ -1,0 +1,18 @@
+[
+    {
+        "createdAt":  "2026-12-23T10:26:13+07:00",
+        "message":  "(service group14-capstone-ui) has reached a steady state."
+    },
+    {
+        "createdAt":  "2026-12-23T10:26:13+07:00",
+        "message":  "(service group14-capstone-ui) (deployment ecs-svc/4668041545345440607) deployment completed."
+    },
+    {
+        "createdAt":  "2026-12-23T10:25:05+07:00",
+        "message":  "(service group14-capstone-ui) registered 1 targets in (target-group arn:aws:elasticloadbalancing:ap-southeast-1:203535410469:targetgroup/group14-capstone-ui-tg/083445c80588bf88)"
+    },
+    {
+        "createdAt":  "2026-12-23T10:24:31+07:00",
+        "message":  "(service group14-capstone-ui) has started 1 tasks: (task d081d92e7dde435f8501ac42788a9668)."
+    }
+]

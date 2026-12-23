@@ -42,6 +42,7 @@
     return;
   }
   var colors = { none: '#8a94a6', cpu: '#e8743b', requests: '#1f77b4' };
+  var color = function (r) { return r.slowStart > 0 ? '#2a9d5c' : colors[r.mode]; };
   var hold = runs[0].holdMinutes || 6;
   var holdBand = {
     id: 'holdBand',
@@ -59,14 +60,14 @@
     type: 'line',
     data: { datasets: runs.map(function (r) {
       return { label: r.label, data: r.tasks.map(function (p) { return { x: p.x, y: p.desired }; }),
-               borderColor: colors[r.mode], backgroundColor: colors[r.mode], stepped: true, pointRadius: 0, borderWidth: 2.5 };
+               borderColor: color(r), backgroundColor: color(r), stepped: true, pointRadius: 0, borderWidth: 2.5 };
     }) },
     options: { scales: { x: xAxis, y: { beginAtZero: true, suggestedMax: 5, ticks: { stepSize: 1 }, title: { display: true, text: 'task' } } } },
     plugins: [holdBand]
   });
 
   var cpuSets = runs.map(function (r) {
-    return { label: r.label, data: r.cpu, borderColor: colors[r.mode], backgroundColor: colors[r.mode], pointRadius: 2, tension: 0.2, borderWidth: 2 };
+    return { label: r.label, data: r.cpu, borderColor: color(r), backgroundColor: color(r), pointRadius: 2, tension: 0.2, borderWidth: 2 };
   });
   cpuSets.push({ label: 'Mục tiêu 50 %', data: [{ x: -2, y: 50 }, { x: 40, y: 50 }], borderColor: '#e8743b', borderDash: [6, 4], pointRadius: 0, borderWidth: 1 });
   new Chart(document.getElementById('cpu'), {
@@ -80,15 +81,15 @@
   new Chart(document.getElementById('latency'), {
     type: 'bar',
     data: { labels: labels, datasets: [
-      { label: 'p95 tại ALB', data: runs.map(function (r) { return r.albP95; }), backgroundColor: runs.map(function (r) { return colors[r.mode]; }) },
-      { label: 'p95 từ k6', data: runs.map(function (r) { return r.p95; }), backgroundColor: runs.map(function (r) { return colors[r.mode] + '88'; }) }
+      { label: 'p95 tại ALB', data: runs.map(function (r) { return r.albP95; }), backgroundColor: runs.map(function (r) { return color(r); }) },
+      { label: 'p95 từ k6', data: runs.map(function (r) { return r.p95; }), backgroundColor: runs.map(function (r) { return color(r) + '88'; }) }
     ] },
     options: { scales: { y: { beginAtZero: true, title: { display: true, text: 'ms' } } } }
   });
   new Chart(document.getElementById('errors'), {
     type: 'bar',
     data: { labels: labels, datasets: [{ label: '% lỗi', data: runs.map(function (r) { return r.failRate == null ? null : +(r.failRate * 100).toFixed(2); }),
-      backgroundColor: runs.map(function (r) { return colors[r.mode]; }) }] },
+      backgroundColor: runs.map(function (r) { return color(r); }) }] },
     options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: '%' } } } }
   });
 })();

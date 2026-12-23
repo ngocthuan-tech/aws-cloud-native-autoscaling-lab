@@ -1,0 +1,30 @@
+{
+    "runId":  "none-20261223-1020",
+    "mode":  "none",
+    "peakVus":  40,
+    "hold":  "6m",
+    "scalingConfig":  {
+                          "cpu_target":  50,
+                          "max_tasks":  4,
+                          "min_tasks":  1,
+                          "mode":  "none",
+                          "requests_per_target":  1500,
+                          "scale_in_cooldown":  120,
+                          "scale_out_cooldown":  60
+                      },
+    "startedAt":  "2026-12-23T10:26:20+07:00",
+    "t0":  "2026-12-23T10:27:20+07:00",
+    "t3":  "2026-12-23T10:35:20+07:00",
+    "k6EndedAt":  "2026-12-23T10:36:21+07:00",
+    "t4Observed":  null,
+    "endedAt":  "2026-12-23T10:38:22+07:00",
+    "k6ExitCode":  0,
+    "k6Version":  "k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)",
+    "image":  "public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3",
+    "commit":  "eb860ea74164f51666300bafd54b703b58c5737f",
+    "cluster":  "group14-capstone-cluster",
+    "service":  "group14-capstone-ui",
+    "region":  "ap-southeast-1",
+    "loadGenerator":  "DESKTOP-ODNJFI0 (Windows, mang ca nhan)",
+    "note":  "tasks.csv lay mau ~10-15 giay mot lan, nen T1/T2/T4 co sai so cung khoang do."
+}

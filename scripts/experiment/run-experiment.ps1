@@ -27,7 +27,8 @@ param(
     [string]$AwsProfile,
     [switch]$AutoApprove,
     [switch]$SkipApply,
-    [switch]$FromAws
+    [switch]$FromAws,
+    [int]$SlowStart = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -36,7 +37,9 @@ $ErrorActionPreference = 'Stop'
 Initialize-Aws $AwsProfile
 Assert-Tools
 
-if (-not $RunId) { $RunId = $Mode + '-' + (Get-Date -Format 'yyyyMMdd-HHmm') }
+$runPrefix = $Mode
+if ($SlowStart -gt 0) { $runPrefix = $Mode + '-slowstart' }
+if (-not $RunId) { $RunId = $runPrefix + '-' + (Get-Date -Format 'yyyyMMdd-HHmm') }
 if ($ScaleInWaitMinutes -lt 0) {
     if ($Mode -eq 'none') { $ScaleInWaitMinutes = 0 } else { $ScaleInWaitMinutes = 18 }
 }
@@ -50,7 +53,7 @@ Write-Host "Ket qua se luu tai: $outDir" -ForegroundColor Yellow
 # ---------- 1. Bat ha tang ----------
 if (-not $SkipApply) {
     Write-Step "1/6 Bat ha tang voi ui_scaling_mode=$Mode (go 'yes' khi terraform hoi)"
-    Invoke-TfApply -Vars @('enable_runtime=true', "ui_scaling_mode=$Mode") -AutoApprove:$AutoApprove
+    Invoke-TfApply -Vars @('enable_runtime=true', "ui_scaling_mode=$Mode", "ui_slow_start=$SlowStart") -AutoApprove:$AutoApprove
 } else {
     Write-Step '1/6 Bo qua terraform apply (-SkipApply)'
 }
@@ -186,6 +189,7 @@ $meta = [ordered]@{
     peakVus        = $PeakVus
     hold           = $Hold
     scalingConfig  = $scaling
+    slowStart      = $SlowStart
     startedAt      = Format-Local $startedAt
     t0             = Format-Local $t0
     t3             = Format-Local $t3

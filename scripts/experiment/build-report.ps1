@@ -105,7 +105,29 @@ if (Test-Path $Script:ResultsRoot) {
         $okRate = $null
         if ($null -ne $reqRate -and $null -ne $failRate) { $okRate = $reqRate * (1 - $failRate) }
 
+        $slowStart = 0
+        if ($meta.PSObject.Properties['slowStart']) { $slowStart = [int]$meta.slowStart }
+        $label = $modeLabel[[string]$meta.mode]
+        if ($slowStart -gt 0) { $label += " + slow start $slowStart s" }
+
+        # Diễn biến theo từng phút: ghép CPU, request, p95 (CloudWatch) với số task (tasks.csv)
+        $rtSeries = Get-CwSeries $cw 'rtp95'
+        $perMinute = @()
+        foreach ($c in $cpu) {
+            if ($c.t -lt $t0.AddMinutes(-1) -or $c.t -gt $t3.AddMinutes(2)) { continue }
+            $q = $req | Where-Object { $_.t -eq $c.t } | Select-Object -First 1
+            $l = $rtSeries | Where-Object { $_.t -eq $c.t } | Select-Object -First 1
+            $inMin = @($taskRows | Where-Object { $_.t -ge $c.t -and $_.t -lt $c.t.AddMinutes(1) })
+            $healthyNow = $null; $desiredNow = $null
+            if ($inMin.Count -gt 0) { $healthyNow = $inMin[-1].healthy; $desiredNow = $inMin[-1].desired }
+            $perMinute += [pscustomobject]@{
+                clock = $c.t.ToLocalTime().ToString('HH:mm'); desired = $desiredNow; healthy = $healthyNow; cpu = $c.v
+                req = $(if ($q) { $q.v } else { $null }); p95 = $(if ($l) { $l.v * 1000 } else { $null })
+            }
+        }
+
         $runs += [pscustomobject]@{
+            label = $label; slowStart = $slowStart; perMinute = $perMinute
             runId = $meta.runId; mode = $meta.mode; peakVus = $meta.peakVus; hold = $meta.hold
             startedAt = $meta.startedAt; image = $meta.image; commit = $meta.commit; k6Version = $meta.k6Version
             scaling = $meta.scalingConfig
@@ -144,7 +166,7 @@ if ($runs.Count -eq 0) {
         if ($r.mode -ne 'none') { $mm = "$($r.scaling.min_tasks) / $($r.scaling.max_tasks)" }
         $shortCommit = ''
         if ($r.commit) { $shortCommit = $r.commit.Substring(0, [math]::Min(7, $r.commit.Length)) }
-        [void]$sb.AppendLine("| $($r.runId) | $($modeLabel[$r.mode]) | $($r.startedAt) | $($r.peakVus) VU / $($r.hold) | $mm | $target | ``$($r.image)`` | ``$shortCommit`` |")
+        [void]$sb.AppendLine("| $($r.runId) | $($r.label) | $($r.startedAt) | $($r.peakVus) VU / $($r.hold) | $mm | $target | ``$($r.image)`` | ``$shortCommit`` |")
     }
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('## Phía người dùng (k6)')
@@ -169,6 +191,18 @@ if ($runs.Count -eq 0) {
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine("**Giới hạn:** trạng thái task lấy mẫu khoảng 10–15 giây một lần nên T1/T2/T4 sai số cỡ đó; số liệu CloudWatch theo chu kỳ 1 phút; máy tạo tải: $((@($runs | ForEach-Object { $_.loadGenerator }) | Select-Object -Unique) -join ', '); mỗi chế độ chạy 1 lượt.")
     [void]$sb.AppendLine('')
+    [void]$sb.AppendLine('## Diễn biến theo phút')
+    [void]$sb.AppendLine('')
+    foreach ($r in $runs) {
+        [void]$sb.AppendLine("### $($r.runId)")
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine('| Giờ | Desired | Healthy | CPU | Request/phút | p95 tại ALB (ms) |')
+        [void]$sb.AppendLine('|---|---|---|---|---|---|')
+        foreach ($m in $r.perMinute) {
+            [void]$sb.AppendLine("| $($m.clock) | $(Fmt $m.desired 0) | $(Fmt $m.healthy 0) | $(Fmt $m.cpu 1 ' %') | $(Fmt $m.req 0) | $(Fmt $m.p95 0) |")
+        }
+        [void]$sb.AppendLine('')
+    }
     [void]$sb.AppendLine('Biểu đồ: mở `loadtest/report/index.html` bằng trình duyệt.')
 }
 Write-Utf8 (Join-Path $Script:RepoRoot 'loadtest\results\aws-summary.md') $sb.ToString()
@@ -176,7 +210,7 @@ Write-Utf8 (Join-Path $Script:RepoRoot 'loadtest\results\aws-summary.md') $sb.To
 # ---------- Dữ liệu biểu đồ ----------
 $chartRuns = @($runs | ForEach-Object {
     [pscustomobject]@{
-        runId = $_.runId; mode = $_.mode; label = $modeLabel[$_.mode]; holdMinutes = $_.holdMinutes
+        runId = $_.runId; mode = $_.mode; label = $_.label; slowStart = $_.slowStart; holdMinutes = $_.holdMinutes
         p95 = $_.p95; p99 = $_.p99; albP95 = $_.albP95Avg; failRate = $_.failRate; maxDesired = $_.maxDesired
         tasks = $_.seriesTasks; cpu = $_.seriesCpu
     }
