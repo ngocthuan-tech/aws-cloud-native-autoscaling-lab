@@ -37,7 +37,7 @@ variable "ui_cpu_target" {
 variable "ui_requests_per_target" {
   description = "Số request mỗi task trong 1 phút mà target tracking cố giữ"
   type        = number
-  default     = 8000
+  default     = 9000
 }
 
 variable "ui_scale_out_cooldown" {

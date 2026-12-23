@@ -26,7 +26,8 @@ param(
     [string]$RunId,
     [string]$AwsProfile,
     [switch]$AutoApprove,
-    [switch]$SkipApply
+    [switch]$SkipApply,
+    [switch]$FromAws
 )
 
 $ErrorActionPreference = 'Stop'
@@ -73,6 +74,8 @@ $taskDef = Invoke-AwsJson @('ecs', 'describe-task-definition', '--task-definitio
 $image = $taskDef.taskDefinition.containerDefinitions[0].image
 $commit = (& git -C $Script:RepoRoot rev-parse HEAD | Out-String).Trim()
 $k6Version = (& k6 version | Out-String).Trim()
+$loadGenerator = "$env:COMPUTERNAME (Windows, mang ca nhan)"
+if ($FromAws) { $loadGenerator = "Fargate task k6 trong AWS ($($Script:Region), 1 vCPU)" }
 
 # ---------- 3. Bo ghi trang thai task chay nen ----------
 Write-Step '3/6 Bat bo ghi trang thai task (moi ~10 giay)'
@@ -97,16 +100,27 @@ $sampler = Start-Job -ArgumentList $cluster, $service, $ids.TgArn, $tasksCsv, $e
 Start-Sleep -Seconds 15
 
 # ---------- 4. Chay k6 ----------
-Write-Step "4/6 Chay k6 (~$([math]::Round((240 + $holdSeconds) / 60, 1)) phut). Giu cua so nay mo."
-$startedAt = Get-Now
+$summaryPath = Join-Path $outDir 'k6-summary.json'
+$loadSeconds = 240 + $holdSeconds
+Write-Step "4/6 Chay k6 (~$([math]::Round($loadSeconds / 60, 1)) phut). Giu cua so nay mo."
+if ($FromAws) {
+    $k6Result = Invoke-K6FromAws -TfOutputs $tf -AlbUrl $albUrl -Cluster $cluster -Service $service -RunId $RunId -PeakVus $PeakVus -Hold $Hold
+    Write-Utf8 $summaryPath $k6Result.Json
+    $k6Version = $k6Result.Version
+    $startedAt = $k6Result.StartedAt
+    $k6Exit = $null
+    $k6EndedAt = Get-Now
+} else {
+    $startedAt = Get-Now
+    $scenario = Join-Path $Script:RepoRoot 'loadtest\scenarios\aws_step.js'
+    & k6 run -e "BASE_URL=$albUrl" -e "RUN_ID=$RunId" -e "PEAK_VUS=$PeakVus" -e "HOLD=$Hold" --summary-export $summaryPath $scenario
+    $k6Exit = $LASTEXITCODE
+    $k6EndedAt = Get-Now
+    if ($k6Exit -ne 0) { Write-Note "k6 ket thuc voi ma $k6Exit (thuong la do vuot nguong p95/loi; van giu so lieu)." }
+}
+
 $t0 = $startedAt.AddSeconds(60)                       # bat dau bac tang tai
 $t3 = $t0.AddSeconds(120 + $holdSeconds)              # bat dau giam tai
-$summaryPath = Join-Path $outDir 'k6-summary.json'
-$scenario = Join-Path $Script:RepoRoot 'loadtest\scenarios\aws_step.js'
-& k6 run -e "BASE_URL=$albUrl" -e "RUN_ID=$RunId" -e "PEAK_VUS=$PeakVus" -e "HOLD=$Hold" --summary-export $summaryPath $scenario
-$k6Exit = $LASTEXITCODE
-$k6EndedAt = Get-Now
-if ($k6Exit -ne 0) { Write-Note "k6 ket thuc voi ma $k6Exit (thuong la do vuot nguong p95/loi; van giu so lieu)." }
 
 # ---------- 5. Quan sat scale-in ----------
 $t4 = $null
@@ -115,7 +129,7 @@ if ($ScaleInWaitMinutes -gt 0) {
     $deadline = (Get-Date).AddMinutes($ScaleInWaitMinutes)
     $wasScaled = $false
     while ((Get-Date) -lt $deadline) {
-        $st = Get-ServiceState $cluster $service
+        try { $st = Get-ServiceState $cluster $service } catch { Write-Note 'Loi mang tam thoi, thu lai...'; Start-Sleep -Seconds 15; continue }
         if ($st.desiredCount -gt 1) { $wasScaled = $true }
         Write-Note ("{0}  desired={1} running={2}" -f (Get-Date -Format 'HH:mm:ss'), $st.desiredCount, $st.runningCount)
         if ($wasScaled -and $st.desiredCount -le 1) { $t4 = Get-Now; Write-Note 'Da giam ve 1 task.'; break }
@@ -185,7 +199,7 @@ $meta = [ordered]@{
     cluster        = $cluster
     service        = $service
     region         = $Script:Region
-    loadGenerator  = "$env:COMPUTERNAME (Windows, mang ca nhan)"
+    loadGenerator  = $loadGenerator
     note           = 'tasks.csv lay mau ~10-15 giay mot lan, nen T1/T2/T4 co sai so cung khoang do.'
 }
 Write-Json (Join-Path $outDir 'meta.json') $meta

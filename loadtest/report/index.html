@@ -29,7 +29,7 @@
   <div class="card"><h2>Số task theo thời gian (desired)</h2><p>Baseline giữ 1 task; hai chế độ autoscaling tăng task khi tải tăng và giảm lại sau khi tải hết.</p><canvas id="tasks"></canvas></div>
   <div class="card"><h2>CPU trung bình của service (CloudWatch, 1 phút)</h2><p>Đường đứt: mục tiêu CPU 50 % của chế độ cpu.</p><canvas id="cpu"></canvas></div>
   <div class="grid2">
-    <div class="card"><h2>Độ trễ p95 / p99 (ms)</h2><p>Từ k6, toàn bộ lượt chạy.</p><canvas id="latency"></canvas></div>
+    <div class="card"><h2>Độ trễ p95 (ms)</h2><p>Đậm: đo tại ALB lúc giữ đỉnh (chỉ phần server). Nhạt: đo từ k6, cả lượt chạy.</p><canvas id="latency"></canvas></div>
     <div class="card"><h2>Tỉ lệ request lỗi (%)</h2><p>k6 <code>http_req_failed</code>.</p><canvas id="errors"></canvas></div>
   </div>
 </main>
@@ -80,8 +80,8 @@
   new Chart(document.getElementById('latency'), {
     type: 'bar',
     data: { labels: labels, datasets: [
-      { label: 'p95', data: runs.map(function (r) { return r.p95; }), backgroundColor: runs.map(function (r) { return colors[r.mode]; }) },
-      { label: 'p99', data: runs.map(function (r) { return r.p99; }), backgroundColor: runs.map(function (r) { return colors[r.mode] + '88'; }) }
+      { label: 'p95 tại ALB', data: runs.map(function (r) { return r.albP95; }), backgroundColor: runs.map(function (r) { return colors[r.mode]; }) },
+      { label: 'p95 từ k6', data: runs.map(function (r) { return r.p95; }), backgroundColor: runs.map(function (r) { return colors[r.mode] + '88'; }) }
     ] },
     options: { scales: { y: { beginAtZero: true, title: { display: true, text: 'ms' } } } }
   });

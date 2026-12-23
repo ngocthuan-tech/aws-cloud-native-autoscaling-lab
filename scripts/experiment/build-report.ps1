@@ -93,6 +93,13 @@ if (Test-Path $Script:ResultsRoot) {
         $elb5xx = (Get-CwSeries $cw 'elb5xx' | Measure-Object -Property v -Sum).Sum
         $tg5xx = (Get-CwSeries $cw 'tg5xx' | Measure-Object -Property v -Sum).Sum
 
+        $albP95Hold = @(Get-CwSeries $cw 'rtp95' | Where-Object { $_.t -ge $holdStart -and $_.t -lt $t3 })
+        $albP95Avg = $null; $albP95Max = $null
+        if ($albP95Hold.Count -gt 0) {
+            $albStat = $albP95Hold | Measure-Object -Property v -Average -Maximum
+            $albP95Avg = $albStat.Average * 1000; $albP95Max = $albStat.Maximum * 1000
+        }
+
         $failRate = Get-Metric $summary 'http_req_failed' 'value'
         $reqRate = Get-Metric $summary 'http_reqs' 'rate'
         $okRate = $null
@@ -104,6 +111,7 @@ if (Test-Path $Script:ResultsRoot) {
             scaling = $meta.scalingConfig
             requests = Get-Metric $summary 'http_reqs' 'count'; reqRate = $reqRate; okRate = $okRate; failRate = $failRate
             p50 = Get-Metric $summary 'http_req_duration' 'med'; p95 = Get-Metric $summary 'http_req_duration' 'p(95)'; p99 = Get-Metric $summary 'http_req_duration' 'p(99)'
+            albP95Avg = $albP95Avg; albP95Max = $albP95Max; loadGenerator = $meta.loadGenerator
             avgCpuHold = $avgCpuHold; peakCpu = $peakCpu; peakReqMin = $peakReqMin; elb5xx = $elb5xx; tg5xx = $tg5xx
             maxDesired = $maxDesired; maxRunning = $maxRunning; t1 = $t1; t2 = $t2; t4 = $t4
             seriesTasks = @($taskRows | ForEach-Object { [pscustomobject]@{ x = [math]::Round(($_.t - $t0).TotalMinutes, 2); desired = $_.desired; running = $_.running } })
@@ -149,17 +157,17 @@ if ($runs.Count -eq 0) {
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('## Phía hệ thống và autoscaling')
     [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('| Lượt | CPU TB lúc giữ đỉnh | CPU đỉnh (1 phút) | Request/phút đỉnh (ALB) | 5xx ALB / target | Task tối đa | T1−T0 (s) | T2−T0 (s) | T4−T3 (s) |')
-    [void]$sb.AppendLine('|---|---|---|---|---|---|---|---|---|')
+    [void]$sb.AppendLine('| Lượt | CPU TB lúc giữ đỉnh | CPU đỉnh (1 phút) | p95 tại ALB: TB / cao nhất (ms) | Request/phút đỉnh (ALB) | 5xx ALB / target | Task tối đa | T1−T0 (s) | T2−T0 (s) | T4−T3 (s) |')
+    [void]$sb.AppendLine('|---|---|---|---|---|---|---|---|---|---|')
     foreach ($r in $runs) {
         $t4Text = Fmt $r.t4 0
         if ($r.mode -ne 'none' -and $null -eq $r.t4 -and $r.maxDesired -gt 1) { $t4Text = 'chưa quan sát' }
-        [void]$sb.AppendLine("| $($r.runId) | $(Fmt $r.avgCpuHold 1 ' %') | $(Fmt $r.peakCpu 1 ' %') | $(Fmt $r.peakReqMin 0) | $(Fmt $r.elb5xx 0) / $(Fmt $r.tg5xx 0) | $($r.maxDesired) | $(Fmt $r.t1 0) | $(Fmt $r.t2 0) | $t4Text |")
+        [void]$sb.AppendLine("| $($r.runId) | $(Fmt $r.avgCpuHold 1 ' %') | $(Fmt $r.peakCpu 1 ' %') | $(Fmt $r.albP95Avg 0) / $(Fmt $r.albP95Max 0) | $(Fmt $r.peakReqMin 0) | $(Fmt $r.elb5xx 0) / $(Fmt $r.tg5xx 0) | $($r.maxDesired) | $(Fmt $r.t1 0) | $(Fmt $r.t2 0) | $t4Text |")
     }
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('**Định nghĩa mốc** (theo `docs/metrics-plan.md`): T0 = bắt đầu tăng tải, T1 = ECS tăng desired count, T2 = task mới healthy trên ALB, T3 = bắt đầu giảm tải, T4 = desired count về 1.')
     [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('**Giới hạn:** trạng thái task lấy mẫu khoảng 10–15 giây một lần nên T1/T2/T4 sai số cỡ đó; số liệu CloudWatch theo chu kỳ 1 phút; máy tạo tải là một máy cá nhân, mạng gia đình; mỗi chế độ chạy 1 lượt.')
+    [void]$sb.AppendLine("**Giới hạn:** trạng thái task lấy mẫu khoảng 10–15 giây một lần nên T1/T2/T4 sai số cỡ đó; số liệu CloudWatch theo chu kỳ 1 phút; máy tạo tải: $((@($runs | ForEach-Object { $_.loadGenerator }) | Select-Object -Unique) -join ', '); mỗi chế độ chạy 1 lượt.")
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('Biểu đồ: mở `loadtest/report/index.html` bằng trình duyệt.')
 }
@@ -169,7 +177,7 @@ Write-Utf8 (Join-Path $Script:RepoRoot 'loadtest\results\aws-summary.md') $sb.To
 $chartRuns = @($runs | ForEach-Object {
     [pscustomobject]@{
         runId = $_.runId; mode = $_.mode; label = $modeLabel[$_.mode]; holdMinutes = $_.holdMinutes
-        p95 = $_.p95; p99 = $_.p99; failRate = $_.failRate; maxDesired = $_.maxDesired
+        p95 = $_.p95; p99 = $_.p99; albP95 = $_.albP95Avg; failRate = $_.failRate; maxDesired = $_.maxDesired
         tasks = $_.seriesTasks; cpu = $_.seriesCpu
     }
 })

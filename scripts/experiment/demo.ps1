@@ -13,7 +13,8 @@ param(
     [int]$PeakVus = 40,
     [string]$Hold = '4m',
     [string]$AwsProfile,
-    [switch]$AutoApprove
+    [switch]$AutoApprove,
+    [switch]$FromAws
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,10 +47,14 @@ Start-Process $albUrl
 
 Write-Host ''
 Write-Host "San sang demo. Trang web: $albUrl" -ForegroundColor Green
-Read-Host 'Bam Enter de bat dau tao tai (k6)'
-
-Write-Step "Chay k6: tang len $PeakVus VU, giu $Hold. Quan sat cua so theo doi: desired se tang sau ~2-4 phut."
-& k6 run -e "BASE_URL=$albUrl" -e 'RUN_ID=demo' -e "PEAK_VUS=$PeakVus" -e "HOLD=$Hold" (Join-Path $Script:RepoRoot 'loadtest\scenarios\aws_step.js')
+if ($FromAws) {
+    Read-Host 'Bam Enter de bat dau tao tai (k6 chay trong AWS)' | Out-Null
+    Invoke-K6FromAws -TfOutputs $tf -AlbUrl $albUrl -Cluster $cluster -Service $service -RunId 'demo' -PeakVus $PeakVus -Hold $Hold | Out-Null
+} else {
+    Read-Host 'Bam Enter de bat dau tao tai (k6)'
+    Write-Step "Chay k6: tang len $PeakVus VU, giu $Hold. Quan sat cua so theo doi: desired se tang sau ~2-4 phut."
+    & k6 run -e "BASE_URL=$albUrl" -e 'RUN_ID=demo' -e "PEAK_VUS=$PeakVus" -e "HOLD=$Hold" (Join-Path $Script:RepoRoot 'loadtest\scenarios\aws_step.js')
+}
 
 Write-Host ''
 Write-Host 'Demo xong. Nho tat ha tang sau buoi bao ve:' -ForegroundColor Yellow
