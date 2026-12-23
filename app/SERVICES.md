@@ -5,6 +5,8 @@
 > Người phụ trách: **B — App & Container** · Trạng thái: **Bản đặc tả local đã khảo sát; AWS deployment chưa xác minh**  
 > Ngày tổng hợp: 31/10/2026
 
+**Cập nhật 23/12/2026.** Các quan sát Compose bên dưới thuộc đợt khảo sát local. Khi chuẩn bị ECS, dùng [đặc tả container](ecs-container-spec.md), [ADR 0002](../docs/adr/0002-data-store.md) và [báo cáo B](../docs/report/b-app-container.md). UI giả lập giữ giỏ và checkout trong bộ nhớ từng task.
+
 ## 0. Hướng dẫn bắt buộc dành cho AI đọc tài liệu
 
 1. Luôn hỗ trợ bằng **tiếng Việt**; lệnh thực hành ưu tiên **Windows PowerShell + Docker Desktop (WSL2 backend) + VS Code**. Phân biệt lệnh PowerShell và Bash.
@@ -197,12 +199,12 @@ docker compose -f docker-compose.yaml down
 ### Cho A — Platform / Autoscaling
 
 - Dùng bảng service, port, health path, kết nối và các biến môi trường để xây **ECS Task Definition** và service discovery.
-- Xác nhận phương án lưu trữ AWS trước ngày bàn giao ADR-001: (1) in-memory, (2) hybrid có backend chia sẻ, (3) backend đầy đủ. **Chưa chốt phương án**; B phải phân tích tác động đến autoscaling và chi phí Singapore, A phê duyệt.
-- Đề xuất thay Docker DNS hostnames bằng endpoint AWS thực tế; A quyết định network/subnet và IAM/secrets. CPU/RAM ECS ban đầu **chưa có số liệu đủ để chốt**.
+- [ADR 0002](../docs/adr/0002-data-store.md) đề xuất giữ UI giả lập cho phép đo duyệt trang. A duyệt phương án trước khi mở rộng sang dữ liệu dùng chung.
+- Task UI khai báo 0,5 vCPU và 1.024 MiB. A cần xác nhận endpoint, mạng, IAM, secret và tài nguyên cho từng backend trước khi triển khai.
 
 ### Cho C — CI/CD / DevSecOps
 
-- Năm Dockerfile chính nằm trong `src/{ui,catalog,cart,checkout,orders}/Dockerfile`.
+- CI lấy UI, Catalog, Cart và Orders từ upstream theo [manifest](services). Checkout dùng [Dockerfile trong repo nhóm](src/checkout/Dockerfile).
 - Image local có tag `1.6.3`; CI của nhóm nên build/tag theo commit SHA, quét image, push ECR qua **GitHub OIDC** (C và A phụ trách).
 - Lệnh build đề xuất dạng mẫu, cần kiểm thử theo đúng build context từng service:
 
@@ -217,11 +219,12 @@ docker build -f .\src\ui\Dockerfile -t group14-ui:local .\src\ui
 
 ### Cần hoàn thiện trước khi đánh dấu `SERVICES.md` cuối cùng
 
-- [ ] Kiểm tra source/config về chế độ **in-memory** của từng service và thử nghiệm restart/multi-replica.
+- [x] Đối chiếu trạng thái trong bộ nhớ của năm dịch vụ với mã nguồn trong ADR 0002.
+- [ ] Lưu bằng chứng đổi replica và thay task khi có backend thật.
 - [ ] Xác minh các API nghiệp vụ, health readiness thực sự kiểm tra những dependency nào.
 - [ ] Xác minh cấu hình credentials không nhạy cảm, RabbitMQ health/connection và biến `reschedule`.
 - [ ] Đối chiếu Compose release tag với commit source/ảnh image để bảo đảm reproducibility.
-- [ ] Viết `docs/diagrams/service-dependency.md` bản chính thức, `docs/adr/ADR-001-data-store.md`, `app/ecs-container-spec.md`.
+- [x] Hoàn thành [sơ đồ](../docs/diagrams/service-dependency.md), đề xuất ADR 0002 và đặc tả container ECS.
 - [ ] Sau khi A triển khai AWS: kiểm thử service discovery, ALB E2E, scale nhiều task, fault recovery với bằng chứng thời gian.
 
 ## 8. Quy tắc cập nhật tài liệu
