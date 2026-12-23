@@ -30,7 +30,7 @@
 
 export class OrderItem {
   'price'?: number;
-  'productId'?: string;
+  'id'?: string;
   'quantity'?: number;
   'totalCost'?: number;
   'name'?: string;
@@ -42,8 +42,8 @@ export class OrderItem {
     type: string;
   }> = [
     {
-      name: 'unitCost',
-      baseName: 'price',
+      name: 'price',
+      baseName: 'unitCost',
       type: 'number',
     },
     {
