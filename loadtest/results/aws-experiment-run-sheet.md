@@ -1,81 +1,76 @@
 # AWS Autoscaling Experiment Run Sheet
 
-> Pre-filled template with known defaults from `infra/terraform/` and `docs/experiment-runbook.md`. Do **not** run load against the group ALB until A confirms the target, limits, error threshold, and time window. Leave measured fields blank until actual AWS runs complete.
+> Filled with verified data from `loadtest/results/aws-summary.md` and `loadtest/results/aws/*/meta.json` (executed 2026-12-23). Local Docker Desktop baseline results are tracked separately in `docs/metrics-plan.md` and `loadtest/results/local-browse-20261206-2351.md`.
 
 ## Experiment details
 
 | Field | Value |
 |---|---|
-| Experiment / run ID | *(e.g. `none-1`, `cpu-1`, `requests-1`)* |
-| Start and end time, timezone | *(record UTC+7 and/or UTC consistently across all logs)* |
+| Experiment / run IDs | `none-20261223-1453`, `cpu-20261223-1334`, `requests-20261223-1419` (120 VU); `none-20261223-1538`, `cpu-slowstart-20261223-1519` (240 VU) |
+| Date / timezone | `2026-12-23` (`UTC+7`, from `13:37:47` to `15:58:59`) |
 | AWS region | `ap-southeast-1` |
-| Load generator host / network | *(Windows host, home network — Vietnam to `ap-southeast-1`, or update if changed)* |
-| ALB URL / listener | *(fill from `terraform output alb_url` when `enable_runtime = true`; HTTP :80)* |
+| Load generator host / network | Fargate task k6 inside AWS `ap-southeast-1` (`1 vCPU` for 120 VU runs; `2 vCPU` for 240 VU runs) |
+| ALB listener | Group ALB HTTP `:80` (target group `group14-capstone-ui-tg`, removed when runtime stopped) |
 | ECS cluster / service / target group | `group14-capstone-cluster` / `group14-capstone-ui` / `group14-capstone-ui-tg` |
-| Application commit | *(fill exact commit SHA at run time; note `main` synced at `20a5560` as of 2026-12-20)* |
-| Image tag and digest (`ui` on ECS) | `public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3` *(digest: fill at run time)* |
-| k6 version | `v2.3.0` *(confirm on load generator before run)* |
+| Application commit | `6031f8e` (`120 VU` runs); `2007398` (`240 VU` runs) |
+| Image tag (`ui` on ECS) | `public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3` |
+| k6 version | `k6 v2.4.0 (commit/dd9395906d, go1.27.3, linux/amd64)` |
 | Scenario file | `loadtest/scenarios/aws_step.js` |
-| VU stages, peak VUs, duration, think time | `1m → 5 VUs` → `2m → PEAK_VUS` (default `40`) → `HOLD` (default `6m`) → `1m → 0 VUs`; `sleep(0.5)` |
-| Test window and load limit approved by A | *(pending A confirmation)* |
-| Stop condition agreed with A | *(pending A confirmation; `stop-runtime.ps1` after run)* |
-| Agreed pass/fail thresholds | *(pending A confirmation — align `docs/metrics-plan.md` `rate<0.01` vs `aws_step.js` `rate<0.05` and `p(95)<1000ms`)* |
+| VU stages, peak VUs, duration | 120 VU group: `PEAK_VUS=120`, `HOLD=8m`; 240 VU group: `PEAK_VUS=240`, `HOLD=12m` |
+| Scale-in / runtime notes | `containerInsights` is `disabled` in `infra/terraform/ecs.tf`; task counts sourced from `tasks.csv` (~10–15 s polling) |
 
 ## Scaling configuration
 
-Default values from `infra/terraform/autoscaling.tf` (confirm with A before running):
+Confirmed from `infra/terraform/autoscaling.tf` and each run's `meta.json`:
 
 | Run ID | Policy (`ui_scaling_mode`) | Metric and target value | Min / max tasks | Cooldown (out / in) | Notes |
 |---|---|---|---|---|---|
-| | Baseline (`none`) | None | `1 / 1` | – | Reference capacity for 1 task |
-| | CPU (`cpu`) | `ECSServiceAverageCPUUtilization`, target `50%` | `1 / 4` | `60 s / 120 s` | Target tracking |
-| | ALB request count per target (`requests`) | `ALBRequestCountPerTarget`, target `1500` req/task/min | `1 / 4` | `60 s / 120 s` | Target tracking |
+| `none-20261223-1453` | Baseline (`none`) | None | `1 / 1` | – | 120 VU / `8m`, load gen 1 vCPU |
+| `none-20261223-1538` | Baseline (`none`) | None | `1 / 1` | – | 240 VU / `12m`, load gen 2 vCPU |
+| `cpu-20261223-1334` | CPU (`cpu`) | `ECSServiceAverageCPUUtilization`, target `50%` | `1 / 4` | `60 s / 120 s` | 120 VU / `8m`, load gen 1 vCPU |
+| `cpu-slowstart-20261223-1519` | CPU (`cpu`) + slow start `120 s` | `ECSServiceAverageCPUUtilization`, target `50%` | `1 / 4` | `60 s / 120 s` | 240 VU / `12m`, load gen 2 vCPU |
+| `requests-20261223-1419` | ALB request count per target (`requests`) | `ALBRequestCountPerTarget`, target `9000` req/task/min | `1 / 4` | `60 s / 120 s` | 120 VU / `8m`, load gen 1 vCPU |
 
 ## Results by run
 
-| Run ID | Policy | Total requests / request rate | Successful request rate | Errors: total, 4xx, 5xx, timeout | Error rate | p50 / p95 / p99 latency | Peak CPU / memory | Desired / running / pending tasks; max tasks | ALB response time / healthy targets | T1-T0 | T2-T0 | T4-T3 | Summary JSON / dashboard evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| | Baseline (`none`) | | | | | | | | | – | – | – | |
-| | CPU (`cpu`) | | | | | | | | | | | | |
-| | ALB request count per target (`requests`) | | | | | | | | | | | | |
+| Run ID | Policy | Peak VU / hold | Total req / RPS | Success RPS | k6 error rate | p50 / p95 / p99 (ms) | Peak / hold-avg CPU | ALB p95 avg / peak (ms) | ALB 5xx | Max tasks | T1−T0 (s) | T2−T0 (s) | T4−T3 | Evidence folder |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `none-20261223-1453` | `none` | 120 / 8m | 236,594 / 328.4 | 328.4 | 0% | 12 / 99 / 196 | 99.6% / 96.7% | 100 / 109 | n/a | 1 | n/a | n/a | n/a | `loadtest/results/aws/none-20261223-1453/` |
+| `cpu-20261223-1334` | `cpu` | 120 / 8m | 150,117 / 208.4 | 208.4 | 0%* | 111 / 704 / 1,678 | 100% / 85% | 847 / 2,657 | 1 | 4 | 359 | 446 | chưa quan sát | `loadtest/results/aws/cpu-20261223-1334/` |
+| `requests-20261223-1419` | `requests` | 120 / 8m | 195,435 / 271.4 | 271.4 | 0%* | 11 / 304 / 1,696 | 100% / 70.8% | 973 / 3,723 | 1 | 4 | 336 | 431 | chưa quan sát | `loadtest/results/aws/requests-20261223-1419/` |
+| `none-20261223-1538` | `none` | 240 / 12m | 252,713 / 263.2 | 263.2 | 0%* | 494 / 1,108 / 1,403 | 100% / 99.9% | 1,154 / 1,217 | n/a | 1 | n/a | n/a | n/a | `loadtest/results/aws/none-20261223-1538/` |
+| `cpu-slowstart-20261223-1519` | `cpu` + slow start 120 s | 240 / 12m | 399,545 / 416 | 416 | 0%* | 99 / 813 / 1,401 | 100% / 84.1% | 849 / 1,460 | 2 | 4 | 382 | 457 | chưa quan sát | `loadtest/results/aws/cpu-slowstart-20261223-1519/` |
+
+*\*`aws-summary.md` rounds k6 error rate to `0 %`. In `loadtest/report/data.js`, `none-20261223-1538` has raw `failRate ≈ 3.96e-6`, and CloudWatch recorded 1–2 ALB 5xx responses during the autoscaling runs.*
 
 ## Scale event timestamps
 
-Use the same timezone for all timestamps. If a timestamp is estimated, record the source and method.
+All timestamps are in `UTC+7` (`meta.json` and `tasks.csv`, polling error ~10–15 s).
 
-| Run ID | T0: load increase starts | T1: ECS scale event / desired count changes | T2: new task is healthy and receives traffic | T3: load decreases | T4: tasks return to baseline | Event source / notes |
-|---|---|---|---|---|---|---|
-| Baseline (`none`) | | – | – | | – | Fixed 1 task |
-| CPU (`cpu`) | | | | | | |
-| ALB request count per target (`requests`) | | | | | | |
+| Run ID | Started at | T0: load increase starts | T1−T0 (s) | T2−T0 (s) | T3: load decreases | Ended at | T4 (scale-in) | Notes |
+|---|---|---|---|---|---|---|---|---|
+| `none-20261223-1453` | `14:56:09` | `14:57:09` | – | – | `15:07:09` | `15:10:24` | – | Fixed 1 task |
+| `cpu-20261223-1334` | `13:37:47` | `13:38:47` | `359` | `446` | `13:48:47` | `14:10:47` | chưa quan sát | Reached 4 healthy tasks at `13:49` |
+| `requests-20261223-1419` | `14:20:52` | `14:21:52` | `336` | `431` | `14:31:52` | `14:53:55` | chưa quan sát | Reached 4 healthy tasks at `14:32` |
+| `none-20261223-1538` | `15:40:42` | `15:41:42` | – | – | `15:55:42` | `15:58:59` | – | Fixed 1 task |
+| `cpu-slowstart-20261223-1519` | `15:20:35` | `15:21:35` | `382` | `457` | `15:35:35` | `15:38:53` | chưa quan sát | Missing `tasks.csv` sample at minute `15:30` |
 
 ## Comparison and conclusion
 
 | Question | Finding |
 |---|---|
-| Baseline 1-task capacity (RPS before p95 / error spike) | |
-| Which policy had lower p95 / p99 latency? | |
-| Which policy had fewer errors? | |
-| Which policy reached ready capacity sooner (`T1-T0`, `T2-T0`)? | |
-| Scale-in time (`T4-T3`) and any drain errors | |
-| Maximum task count, task-minutes, and estimated cost per run | |
-| Differences between runs or environmental issues | |
-| Conclusion and limitations | |
+| Which 120 VU policy had lower p95 / p99 latency? | `requests` had lower p95 (`304 ms` vs `704 ms` for `cpu`); p99 was nearly tied (`1,696 ms` vs `1,678 ms`). `none` at 120 VU had p95 `99 ms` / p99 `196 ms` in this single run. |
+| Which policy had fewer errors? | All runs stayed near `0%` k6 error rate; autoscaling runs logged `1–2` ALB 5xx responses during transition. |
+| Which policy reacted and became healthy sooner (`T1−T0`, `T2−T0`)? | At 120 VU, `requests` triggered desired-count change `23 s` earlier (`336 s` vs `359 s`) and reached healthy capacity `15 s` earlier (`431 s` vs `446 s`) than `cpu` (within ~10–15 s polling resolution). |
+| Scale-in time (`T4−T3`) | Not observed in any of the 3 autoscaling runs; longer post-load observation window required. |
+| 240 VU slow start observation | `cpu-slowstart` achieved higher throughput (`416` vs `263.2` RPS) and lower p95 (`813` vs `1,108 ms`) than `none-20261223-1538`, but load-gen vCPU and slow start both changed compared to 120 VU runs. |
+| Conclusion and limitations | Single run per mode; only `ui` with mock data ran on AWS; no `T4` scale-in observed; ALB Billing cost not yet attached. |
 
-## Pre-run checklist
+## Checklist
 
-- [ ] A approved the ALB target, time window, VU/duration limits, stop conditions, and error threshold (`1%` vs `5%`).
-- [ ] ECS service (`group14-capstone-ui`), target group (`group14-capstone-ui-tg`), image tag/digest, and scaling configuration are recorded.
-- [ ] CloudWatch dashboard (`observability/cloudwatch-dashboard.json`) is imported with active `<ALB_SUFFIX>` / `<TG_SUFFIX>` and visible before the run (note whether `containerInsights` is enabled in `ecs.tf`).
-- [ ] The service has returned to the agreed baseline (1 healthy task, HTTP 200) before starting.
-- [ ] The same application version and k6 workload (`PEAK_VUS`, `HOLD`) are used for all three modes.
-- [ ] The active policy (`ui_scaling_mode`) for this run is confirmed with A.
-
-## Evidence checklist
-
-- [ ] Raw run folders saved under `loadtest/results/aws/<mode>-<timestamp>/` (`meta.json`, `k6-summary.json`, `tasks.csv`, `ecs-events.json`, `cloudwatch.json`).
-- [ ] CloudWatch dashboard screenshots saved with timestamps and `T0–T4` context (plus ECS Events and CloudWatch Alarms).
-- [ ] Summary generated via `scripts/experiment/build-report.ps1` (`loadtest/results/aws-summary.md` and `loadtest/report/data.js`).
-- [ ] Costs or cost estimate recorded from AWS Billing / agreed source.
-- [ ] `scripts/experiment/stop-runtime.ps1` executed after the session (`terraform output alb_url` is `null`).
-- [ ] Result is clearly labeled AWS; local Docker results are reported separately.
+- [x] Raw run folders saved under `loadtest/results/aws/<mode>-<timestamp>/` (`meta.json`, `k6-summary.json`, `tasks.csv`, `ecs-events.json`, `cloudwatch.json`).
+- [x] Summary generated via `scripts/experiment/build-report.ps1` (`loadtest/results/aws-summary.md` and `loadtest/report/data.js`).
+- [x] Result clearly labeled AWS; local Docker results kept separate.
+- [ ] CloudWatch dashboard screenshots, ECS Events, and Alarms saved with timestamps.
+- [ ] Actual AWS Billing / cost estimate confirmed with A.
+- [ ] Scale-in (`T4−T3`) follow-up run decision confirmed with A.

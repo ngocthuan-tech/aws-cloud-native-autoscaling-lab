@@ -9,7 +9,7 @@
       "width": 24,
       "height": 3,
       "properties": {
-        "markdown": "## Group 14 — AWS ECS Autoscaling Lab (`group14-capstone-ui`)\n- **Cluster / Service:** `group14-capstone-cluster` / `group14-capstone-ui` (`ap-southeast-1`) | **Log group:** `/ecs/group14-capstone/ui`\n- **Chính sách so sánh:** `none` (min/max 1/1) · `cpu` (target `50%`, min/max 1/4, cooldown 60s/120s) · `requests` (target `1500` req/task/phút, min/max 1/4)\n- **Mốc thời gian autoscaling:** `T0` bắt đầu tăng tải → `T1` ECS đổi desired count → `T2` task mới healthy & nhận traffic → `T3` bắt đầu giảm tải → `T4` về mức nền 1 task"
+        "markdown": "## Group 14 — AWS ECS Autoscaling Lab (`group14-capstone-ui`)\n- **Cluster / Service:** `group14-capstone-cluster` / `group14-capstone-ui` (`ap-southeast-1`) | **Log group:** `/ecs/group14-capstone/ui`\n- **Chính sách so sánh:** `none` (min/max 1/1) · `cpu` (target `50%`, min/max 1/4, cooldown 60s/120s) · `requests` (target `9000` req/task/phút, min/max 1/4)\n- **Mốc thời gian autoscaling:** `T0` bắt đầu tăng tải → `T1` ECS đổi desired count → `T2` task mới healthy & nhận traffic → `T3` bắt đầu giảm tải → `T4` về mức nền 1 task"
       }
     },
     {
@@ -108,8 +108,8 @@
         "annotations": {
           "horizontal": [
             {
-              "label": "Requests target (1500/min)",
-              "value": 1500,
+              "label": "Requests target (9000/min)",
+              "value": 9000,
               "color": "#2ca02c"
             }
           ]

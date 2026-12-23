@@ -100,16 +100,23 @@ Nếu không lấy được một mốc chính xác, ghi nguồn dữ liệu và
 - Điền trước phần khung cố định của `loadtest/results/aws-experiment-run-sheet.md` (region `ap-southeast-1`, cluster/service/target group, thông số scaling mặc định cho `none`/`cpu`/`requests`, `k6 v2.3.0`, kịch bản `aws_step.js`).
 - Bổ sung hai kịch bản k6 còn thiếu tại `loadtest/scenarios/aws_spike.js` và `loadtest/scenarios/aws_soak.js` (cùng quy ước `aws_step.js`, có `abortOnFail: false`).
 
+### Ngày 23/12/2026 — Hoàn thành 5 lượt thí nghiệm AWS và bản nháp báo cáo D
+
+- Nhóm đã chạy 5 lượt thí nghiệm autoscaling trên AWS ECS Fargate (`ap-southeast-1`, service `group14-capstone-ui`, image `1.6.3`, `k6 v2.4.0` chạy trong Fargate task) và 3 lượt calibration (`loadtest/results/calibration/`).
+- Ngưỡng `requests` được A cập nhật trong `infra/terraform/autoscaling.tf` từ `1500` lên `9000` request/task/phút; đã đồng bộ lại `observability/cloudwatch-dashboard.json`, `observability/README.md` và `loadtest/results/aws-experiment-run-sheet.md`.
+- Dữ liệu đã được gộp vào `loadtest/results/aws-summary.md`, `loadtest/report/data.js` (`index.html`), điền kín `loadtest/results/aws-experiment-run-sheet.md`, và tổng hợp trong `docs/report/d-observability-loadtest.md`.
+- Kết quả nổi bật ở nhóm 120 VU: `requests-20261223-1419` có `T1−T0 = 336 s` và `T2−T0 = 431 s` (nhanh hơn `cpu-20261223-1334` lần lượt 23 s và 15 s); p95 k6 của `requests` là `304 ms` so với `704 ms` của `cpu`.
+
 ### Bằng chứng và giới hạn hiện tại
 
-- Lượt chạy ngày 06/12 là baseline local trên Docker Desktop; chưa gửi tải tới ALB của nhóm.
-- Chưa có kết quả CloudWatch, thời gian scale-out/scale-in hoặc so sánh policy CPU với request trên AWS (`loadtest/results/aws/`, `loadtest/results/aws-summary.md` và `loadtest/report/data.js` chưa có dữ liệu).
+- Lượt chạy ngày 06/12 là baseline local trên Docker Desktop; 5 lượt ngày 23/12 là kết quả AWS thật (`loadtest/results/aws/`).
+- `containerInsights` đang tắt trong `infra/terraform/ecs.tf`, nên số task được đối chiếu từ `tasks.csv` (sai số lấy mẫu ~10–15 s).
+- Chưa quan sát được mốc scale-in `T4−T3` ở cả 3 lượt autoscaling (`cpu`, `requests`, `cpu-slowstart`).
+- Lượt `cpu-slowstart-20261223-1519` thiếu mẫu `tasks.csv` ở phút `15:30`; chưa có ảnh chụp AWS Console/CloudWatch Alarms và chi phí thực tế từ AWS Billing.
 - Chưa có số liệu build sau khi thêm Trivy, số liệu deploy thực tế (`elapsedSeconds`, `commitToHealthySeconds`) và số liệu diễn tập rollback từ C/A.
-- Cần A xác nhận các thông số trước khi chạy AWS: khung giờ, giới hạn `PEAK_VUS`/`HOLD`, điều kiện dừng, việc bật `containerInsights` trong `ecs.tf`, và thống nhất ngưỡng lỗi (`rate<0.01` trong kế hoạch/local so với `rate<0.05` trong kịch bản AWS).
 
 ### Công việc tiếp theo của D
 
-1. Push nhánh `obs/aws-experiment-prep`, mở PR gửi A review (đồng thời kiểm tra lại trạng thái PR cũ của commit `4a1e2f5` trên `test/k6-smoke`).
-2. Chờ A xác nhận điều kiện chạy tải, quyền đọc CloudWatch và bật hạ tầng; sau đó chạy 3 chế độ (`none`, `cpu`, `requests`), nhập dashboard CloudWatch và chụp bằng chứng `T0–T4`, ECS Events, Alarms.
-3. Chạy `scripts/experiment/build-report.ps1` để xuất `loadtest/results/aws-summary.md` và cập nhật `loadtest/report/data.js`; điền kín `aws-experiment-run-sheet.md` và bàn giao số liệu cho A cập nhật mục 5.2 báo cáo hạ tầng.
-4. Chờ C/A hoàn tất deploy thật và diễn tập rollback để thu thập thời gian build có Trivy, `commitToHealthySeconds` và thời gian rollback.
+1. Chụp ảnh biểu đồ từ `loadtest/report/index.html` để chèn vào báo cáo và đồng bộ commit mới lên Git.
+2. Phối hợp với A: xác nhận có chạy bổ sung đo scale-in (`T4−T3`) hay không, nhận ảnh CloudWatch/ECS Events và chi phí thực tế, hỗ trợ A cập nhật mục 3.2 & 5.2 trong `docs/report/a-ha-tang-autoscaling.md`.
+3. Phối hợp với C/A: bổ sung thời gian build có Trivy, `commitToHealthySeconds` và thời gian rollback khi có lượt chạy/diễn tập thật.
