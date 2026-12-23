@@ -93,17 +93,47 @@ if (Test-Path $Script:ResultsRoot) {
         $elb5xx = (Get-CwSeries $cw 'elb5xx' | Measure-Object -Property v -Sum).Sum
         $tg5xx = (Get-CwSeries $cw 'tg5xx' | Measure-Object -Property v -Sum).Sum
 
+        $albP95Hold = @(Get-CwSeries $cw 'rtp95' | Where-Object { $_.t -ge $holdStart -and $_.t -lt $t3 })
+        $albP95Avg = $null; $albP95Max = $null
+        if ($albP95Hold.Count -gt 0) {
+            $albStat = $albP95Hold | Measure-Object -Property v -Average -Maximum
+            $albP95Avg = $albStat.Average * 1000; $albP95Max = $albStat.Maximum * 1000
+        }
+
         $failRate = Get-Metric $summary 'http_req_failed' 'value'
         $reqRate = Get-Metric $summary 'http_reqs' 'rate'
         $okRate = $null
         if ($null -ne $reqRate -and $null -ne $failRate) { $okRate = $reqRate * (1 - $failRate) }
 
+        $slowStart = 0
+        if ($meta.PSObject.Properties['slowStart']) { $slowStart = [int]$meta.slowStart }
+        $label = $modeLabel[[string]$meta.mode]
+        if ($slowStart -gt 0) { $label += " + slow start $slowStart s" }
+
+        # Diễn biến theo từng phút: ghép CPU, request, p95 (CloudWatch) với số task (tasks.csv)
+        $rtSeries = Get-CwSeries $cw 'rtp95'
+        $perMinute = @()
+        foreach ($c in $cpu) {
+            if ($c.t -lt $t0.AddMinutes(-1) -or $c.t -gt $t3.AddMinutes(2)) { continue }
+            $q = $req | Where-Object { $_.t -eq $c.t } | Select-Object -First 1
+            $l = $rtSeries | Where-Object { $_.t -eq $c.t } | Select-Object -First 1
+            $inMin = @($taskRows | Where-Object { $_.t -ge $c.t -and $_.t -lt $c.t.AddMinutes(1) })
+            $healthyNow = $null; $desiredNow = $null
+            if ($inMin.Count -gt 0) { $healthyNow = $inMin[-1].healthy; $desiredNow = $inMin[-1].desired }
+            $perMinute += [pscustomobject]@{
+                clock = $c.t.ToLocalTime().ToString('HH:mm'); desired = $desiredNow; healthy = $healthyNow; cpu = $c.v
+                req = $(if ($q) { $q.v } else { $null }); p95 = $(if ($l) { $l.v * 1000 } else { $null })
+            }
+        }
+
         $runs += [pscustomobject]@{
+            label = $label; slowStart = $slowStart; perMinute = $perMinute
             runId = $meta.runId; mode = $meta.mode; peakVus = $meta.peakVus; hold = $meta.hold
             startedAt = $meta.startedAt; image = $meta.image; commit = $meta.commit; k6Version = $meta.k6Version
             scaling = $meta.scalingConfig
             requests = Get-Metric $summary 'http_reqs' 'count'; reqRate = $reqRate; okRate = $okRate; failRate = $failRate
             p50 = Get-Metric $summary 'http_req_duration' 'med'; p95 = Get-Metric $summary 'http_req_duration' 'p(95)'; p99 = Get-Metric $summary 'http_req_duration' 'p(99)'
+            albP95Avg = $albP95Avg; albP95Max = $albP95Max; loadGenerator = $meta.loadGenerator
             avgCpuHold = $avgCpuHold; peakCpu = $peakCpu; peakReqMin = $peakReqMin; elb5xx = $elb5xx; tg5xx = $tg5xx
             maxDesired = $maxDesired; maxRunning = $maxRunning; t1 = $t1; t2 = $t2; t4 = $t4
             seriesTasks = @($taskRows | ForEach-Object { [pscustomobject]@{ x = [math]::Round(($_.t - $t0).TotalMinutes, 2); desired = $_.desired; running = $_.running } })
@@ -136,7 +166,7 @@ if ($runs.Count -eq 0) {
         if ($r.mode -ne 'none') { $mm = "$($r.scaling.min_tasks) / $($r.scaling.max_tasks)" }
         $shortCommit = ''
         if ($r.commit) { $shortCommit = $r.commit.Substring(0, [math]::Min(7, $r.commit.Length)) }
-        [void]$sb.AppendLine("| $($r.runId) | $($modeLabel[$r.mode]) | $($r.startedAt) | $($r.peakVus) VU / $($r.hold) | $mm | $target | ``$($r.image)`` | ``$shortCommit`` |")
+        [void]$sb.AppendLine("| $($r.runId) | $($r.label) | $($r.startedAt) | $($r.peakVus) VU / $($r.hold) | $mm | $target | ``$($r.image)`` | ``$shortCommit`` |")
     }
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('## Phía người dùng (k6)')
@@ -149,18 +179,30 @@ if ($runs.Count -eq 0) {
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('## Phía hệ thống và autoscaling')
     [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('| Lượt | CPU TB lúc giữ đỉnh | CPU đỉnh (1 phút) | Request/phút đỉnh (ALB) | 5xx ALB / target | Task tối đa | T1−T0 (s) | T2−T0 (s) | T4−T3 (s) |')
-    [void]$sb.AppendLine('|---|---|---|---|---|---|---|---|---|')
+    [void]$sb.AppendLine('| Lượt | CPU TB lúc giữ đỉnh | CPU đỉnh (1 phút) | p95 tại ALB: TB / cao nhất (ms) | Request/phút đỉnh (ALB) | 5xx ALB / target | Task tối đa | T1−T0 (s) | T2−T0 (s) | T4−T3 (s) |')
+    [void]$sb.AppendLine('|---|---|---|---|---|---|---|---|---|---|')
     foreach ($r in $runs) {
         $t4Text = Fmt $r.t4 0
         if ($r.mode -ne 'none' -and $null -eq $r.t4 -and $r.maxDesired -gt 1) { $t4Text = 'chưa quan sát' }
-        [void]$sb.AppendLine("| $($r.runId) | $(Fmt $r.avgCpuHold 1 ' %') | $(Fmt $r.peakCpu 1 ' %') | $(Fmt $r.peakReqMin 0) | $(Fmt $r.elb5xx 0) / $(Fmt $r.tg5xx 0) | $($r.maxDesired) | $(Fmt $r.t1 0) | $(Fmt $r.t2 0) | $t4Text |")
+        [void]$sb.AppendLine("| $($r.runId) | $(Fmt $r.avgCpuHold 1 ' %') | $(Fmt $r.peakCpu 1 ' %') | $(Fmt $r.albP95Avg 0) / $(Fmt $r.albP95Max 0) | $(Fmt $r.peakReqMin 0) | $(Fmt $r.elb5xx 0) / $(Fmt $r.tg5xx 0) | $($r.maxDesired) | $(Fmt $r.t1 0) | $(Fmt $r.t2 0) | $t4Text |")
     }
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('**Định nghĩa mốc** (theo `docs/metrics-plan.md`): T0 = bắt đầu tăng tải, T1 = ECS tăng desired count, T2 = task mới healthy trên ALB, T3 = bắt đầu giảm tải, T4 = desired count về 1.')
     [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('**Giới hạn:** trạng thái task lấy mẫu khoảng 10–15 giây một lần nên T1/T2/T4 sai số cỡ đó; số liệu CloudWatch theo chu kỳ 1 phút; máy tạo tải là một máy cá nhân, mạng gia đình; mỗi chế độ chạy 1 lượt.')
+    [void]$sb.AppendLine("**Giới hạn:** trạng thái task lấy mẫu khoảng 10–15 giây một lần nên T1/T2/T4 sai số cỡ đó; số liệu CloudWatch theo chu kỳ 1 phút; máy tạo tải: $((@($runs | ForEach-Object { $_.loadGenerator }) | Select-Object -Unique) -join ', '); mỗi chế độ chạy 1 lượt.")
     [void]$sb.AppendLine('')
+    [void]$sb.AppendLine('## Diễn biến theo phút')
+    [void]$sb.AppendLine('')
+    foreach ($r in $runs) {
+        [void]$sb.AppendLine("### $($r.runId)")
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine('| Giờ | Desired | Healthy | CPU | Request/phút | p95 tại ALB (ms) |')
+        [void]$sb.AppendLine('|---|---|---|---|---|---|')
+        foreach ($m in $r.perMinute) {
+            [void]$sb.AppendLine("| $($m.clock) | $(Fmt $m.desired 0) | $(Fmt $m.healthy 0) | $(Fmt $m.cpu 1 ' %') | $(Fmt $m.req 0) | $(Fmt $m.p95 0) |")
+        }
+        [void]$sb.AppendLine('')
+    }
     [void]$sb.AppendLine('Biểu đồ: mở `loadtest/report/index.html` bằng trình duyệt.')
 }
 Write-Utf8 (Join-Path $Script:RepoRoot 'loadtest\results\aws-summary.md') $sb.ToString()
@@ -168,8 +210,8 @@ Write-Utf8 (Join-Path $Script:RepoRoot 'loadtest\results\aws-summary.md') $sb.To
 # ---------- Dữ liệu biểu đồ ----------
 $chartRuns = @($runs | ForEach-Object {
     [pscustomobject]@{
-        runId = $_.runId; mode = $_.mode; label = $modeLabel[$_.mode]; holdMinutes = $_.holdMinutes
-        p95 = $_.p95; p99 = $_.p99; failRate = $_.failRate; maxDesired = $_.maxDesired
+        runId = $_.runId; mode = $_.mode; label = $_.label; slowStart = $_.slowStart; holdMinutes = $_.holdMinutes
+        p95 = $_.p95; p99 = $_.p99; albP95 = $_.albP95Avg; failRate = $_.failRate; maxDesired = $_.maxDesired
         tasks = $_.seriesTasks; cpu = $_.seriesCpu
     }
 })
